@@ -1,0 +1,36 @@
+export interface PortfolioProject {
+  id: string;
+  name: string;
+  url: string;
+  category: string;
+  coverImage?: string;
+  preferCover?: boolean;
+  accentHue?: string;
+  order: number;
+}
+
+export interface LeadSubmission {
+  id: string;
+  name: string;
+  phone: string;
+  email: string;
+  sector: string;
+  projectType: string;
+  description: string;
+  createdAt: string;
+}
+
+export interface LeadFormInput {
+  name: string;
+  phone: string;
+  email: string;
+  sector: string;
+  customSector?: string;
+  projectType: string;
+  description: string;
+}
+
+export interface LeadValidationResult {
+  valid: boolean;
+  errors: Partial<Record<keyof LeadFormInput, string>>;
+}

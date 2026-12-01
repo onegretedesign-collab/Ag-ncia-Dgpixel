@@ -1,0 +1,147 @@
+import type {
+  LeadFormInput,
+  LeadSubmission,
+  LeadValidationResult,
+  PortfolioProject,
+} from '../types/portfolio';
+
+export function formatBrazilianPhone(raw: string): string {
+  const digits = raw.replace(/\D/g, '').slice(0, 11);
+  if (digits.length === 0) return '';
+  if (digits.length <= 2) return `(${digits}`;
+  if (digits.length <= 6) return `(${digits.slice(0, 2)}) ${digits.slice(2)}`;
+  if (digits.length <= 10) {
+    return `(${digits.slice(0, 2)}) ${digits.slice(2, 6)}-${digits.slice(6)}`;
+  }
+  return `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7)}`;
+}
+
+export function normalizeProjectUrl(raw: string): string {
+  const trimmed = raw.trim();
+  if (!trimmed) return '';
+  if (/^https?:\/\//i.test(trimmed)) {
+    return trimmed;
+  }
+  return `https://${trimmed}`;
+}
+
+export function isValidHttpUrl(raw: string): boolean {
+  const normalized = normalizeProjectUrl(raw);
+  try {
+    const parsed = new URL(normalized);
+    return (
+      (parsed.protocol === 'https:' || parsed.protocol === 'http:') &&
+      parsed.hostname.includes('.')
+    );
+  } catch {
+    return false;
+  }
+}
+
+export function extractHostname(url: string): string {
+  try {
+    const parsed = new URL(normalizeProjectUrl(url));
+    return parsed.hostname.replace(/^www\./i, '');
+  } catch {
+    return url;
+  }
+}
+
+export function validateLeadForm(input: LeadFormInput): LeadValidationResult {
+  const errors: Partial<Record<keyof LeadFormInput, string>> = {};
+
+  if (!input.name.trim() || input.name.trim().length < 2) {
+    errors.name = 'Informe seu nome completo ou nome da empresa.';
+  }
+
+  const phoneDigits = input.phone.replace(/\D/g, '');
+  if (phoneDigits.length < 10) {
+    errors.phone = 'Informe um número de WhatsApp ou telefone válido com DDD.';
+  }
+
+  const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if (!emailPattern.test(input.email.trim())) {
+    errors.email = 'Informe um endereço de e-mail válido.';
+  }
+
+  if (!input.sector.trim()) {
+    errors.sector = 'Selecione ou informe seu ramo de atuação.';
+  } else if (
+    input.sector === 'Outro' &&
+    (!input.customSector || input.customSector.trim().length < 2)
+  ) {
+    errors.customSector = 'Descreva brevemente seu ramo de atuação.';
+  }
+
+  if (!input.projectType.trim()) {
+    errors.projectType = 'Selecione o tipo de projeto desejado.';
+  }
+
+  if (!input.description.trim() || input.description.trim().length < 8) {
+    errors.description = 'Conte um pouco sobre sua ideia (mínimo de 8 caracteres).';
+  }
+
+  return {
+    valid: Object.keys(errors).length === 0,
+    errors,
+  };
+}
+
+export function reorderProjects(
+  projects: PortfolioProject[],
+  id: string,
+  direction: 'up' | 'down'
+): PortfolioProject[] {
+  const sorted = [...projects].sort((a, b) => a.order - b.order);
+  const idx = sorted.findIndex((p) => p.id === id);
+  if (idx === -1) return sorted;
+
+  const targetIdx = direction === 'up' ? idx - 1 : idx + 1;
+  if (targetIdx < 0 || targetIdx >= sorted.length) return sorted;
+
+  const next = [...sorted];
+  const [moved] = next.splice(idx, 1);
+  next.splice(targetIdx, 0, moved);
+
+  return next.map((item, index) => ({ ...item, order: index }));
+}
+
+export function getUniqueCategories(projects: PortfolioProject[]): string[] {
+  const seen = new Set<string>();
+  const ordered: string[] = [];
+  for (const project of projects) {
+    const cat = project.category.trim();
+    if (cat && !seen.has(cat)) {
+      seen.add(cat);
+      ordered.push(cat);
+    }
+  }
+  return ordered;
+}
+
+export function buildLeadWhatsAppUrl(
+  lead: Pick<LeadSubmission, 'name' | 'phone' | 'email' | 'sector' | 'projectType' | 'description'>,
+  agencyPhone: string
+): string {
+  const cleanAgency = agencyPhone.replace(/\D/g, '') || '5564999999999';
+  const lines = [
+    'Olá, Agência Dgpixel! Gostaria de solicitar um orçamento:',
+    '',
+    `*Nome / Empresa:* ${lead.name}`,
+    `*WhatsApp:* ${lead.phone}`,
+    `*E-mail:* ${lead.email}`,
+    `*Ramo de atuação:* ${lead.sector}`,
+    `*Projeto desejado:* ${lead.projectType}`,
+    `*Detalhes da ideia:* ${lead.description}`,
+  ];
+  return `https://wa.me/${cleanAgency}?text=${encodeURIComponent(lines.join('\n'))}`;
+}
+
+export function buildAdminOutreachWhatsAppUrl(lead: LeadSubmission): string {
+  let digits = lead.phone.replace(/\D/g, '');
+  if (digits.length === 10 || digits.length === 11) {
+    digits = `55${digits}`;
+  }
+  const message = `Olá, ${lead.name}! Tudo bem? Aqui é da Agência Dgpixel. Recebemos sua solicitação sobre ${lead.projectType} para o segmento ${lead.sector} e gostaríamos de conversar sobre a sua ideia!`;
+  return `https://wa.me/${digits}?text=${encodeURIComponent(message)}`;
+}

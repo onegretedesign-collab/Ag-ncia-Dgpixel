@@ -1,0 +1,110 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  buildAdminOutreachWhatsAppUrl,
+  buildLeadWhatsAppUrl,
+  extractHostname,
+  formatBrazilianPhone,
+  getUniqueCategories,
+  isValidHttpUrl,
+  normalizeProjectUrl,
+  reorderProjects,
+  validateLeadForm,
+} from './portfolioLogic';
+import { SEED_PROJECTS } from '../data/seedProjects';
+
+test('formatBrazilianPhone masks 10 and 11 digit numbers cleanly', () => {
+  assert.equal(formatBrazilianPhone(''), '');
+  assert.equal(formatBrazilianPhone('64'), '(64');
+  assert.equal(formatBrazilianPhone('643651'), '(64) 3651');
+  assert.equal(formatBrazilianPhone('6436511234'), '(64) 3651-1234');
+  assert.equal(formatBrazilianPhone('64999887766'), '(64) 99988-7766');
+  assert.equal(formatBrazilianPhone('(64) 99988-7766999'), '(64) 99988-7766');
+});
+
+test('normalizeProjectUrl and isValidHttpUrl handle bare domains and protocols', () => {
+  assert.equal(normalizeProjectUrl('performance360.ai.studio/'), 'https://performance360.ai.studio/');
+  assert.equal(normalizeProjectUrl('https://oreades.netlify.app/'), 'https://oreades.netlify.app/');
+  assert.equal(isValidHttpUrl('performance360.ai.studio/'), true);
+  assert.equal(isValidHttpUrl('not-a-domain'), false);
+  assert.equal(extractHostname('https://www.milenacolin.com.br/'), 'milenacolin.com.br');
+});
+
+test('validateLeadForm rejects incomplete input and accepts valid lead', () => {
+  const invalid = validateLeadForm({
+    name: 'A',
+    phone: '1234',
+    email: 'invalido',
+    sector: 'Outro',
+    customSector: '',
+    projectType: '',
+    description: 'curto',
+  });
+  assert.equal(invalid.valid, false);
+  assert.ok(invalid.errors.name);
+  assert.ok(invalid.errors.phone);
+  assert.ok(invalid.errors.email);
+  assert.ok(invalid.errors.customSector);
+  assert.ok(invalid.errors.projectType);
+  assert.ok(invalid.errors.description);
+
+  const valid = validateLeadForm({
+    name: 'Clínica Vida Nova',
+    phone: '(64) 99988-7766',
+    email: 'contato@vidanova.com.br',
+    sector: 'Saúde / Clínica',
+    projectType: 'Site Institucional',
+    description: 'Precisamos de um site moderno com agendamento online.',
+  });
+  assert.equal(valid.valid, true);
+  assert.deepEqual(valid.errors, {});
+});
+
+test('reorderProjects swaps adjacent elements safely and updates order indices', () => {
+  const sample = SEED_PROJECTS.slice(0, 3);
+  const movedDown = reorderProjects(sample, sample[0].id, 'down');
+  assert.equal(movedDown[0].id, sample[1].id);
+  assert.equal(movedDown[1].id, sample[0].id);
+  assert.equal(movedDown[1].order, 1);
+
+  // Boundary check: moving first item up is a no-op
+  const unchanged = reorderProjects(sample, sample[0].id, 'up');
+  assert.equal(unchanged[0].id, sample[0].id);
+});
+
+test('seed data contains all 14 requested projects with valid URLs and unique categories', () => {
+  assert.equal(SEED_PROJECTS.length, 14);
+  for (const proj of SEED_PROJECTS) {
+    assert.equal(isValidHttpUrl(proj.url), true, `Invalid URL for ${proj.name}: ${proj.url}`);
+  }
+  const cats = getUniqueCategories(SEED_PROJECTS);
+  assert.ok(cats.length >= 6);
+});
+
+test('WhatsApp URL builders encode agency and client details accurately', () => {
+  const leadUrl = buildLeadWhatsAppUrl(
+    {
+      name: 'Studio Alfa',
+      phone: '(64) 99911-2233',
+      email: 'alfa@studio.com',
+      sector: 'Comércio / Varejo',
+      projectType: 'Landing Page',
+      description: 'Quero uma página para lançamentos.',
+    },
+    '5564988887777'
+  );
+  assert.ok(leadUrl.startsWith('https://wa.me/5564988887777?text='));
+  assert.ok(decodeURIComponent(leadUrl).includes('Studio Alfa'));
+
+  const outreach = buildAdminOutreachWhatsAppUrl({
+    id: '1',
+    name: 'Maria',
+    phone: '(64) 99911-2233',
+    email: 'maria@exemplo.com',
+    sector: 'Saúde / Clínica',
+    projectType: 'Site Institucional',
+    description: 'Site para consultório',
+    createdAt: new Date().toISOString(),
+  });
+  assert.ok(outreach.startsWith('https://wa.me/5564999112233?text='));
+});
