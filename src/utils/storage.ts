@@ -1,7 +1,7 @@
 import { DEFAULT_AGENCY_WHATSAPP, SEED_PROJECTS } from '../data/seedProjects';
 import type { LeadSubmission, PortfolioProject } from '../types/portfolio';
 
-const PROJECTS_KEY = 'dgpixel_portfolio_projects_v3';
+const PROJECTS_KEY = 'dgpixel_portfolio_projects_v4';
 const LEADS_KEY = 'dgpixel_portfolio_leads_v1';
 const WHATSAPP_KEY = 'dgpixel_agency_whatsapp_v1';
 

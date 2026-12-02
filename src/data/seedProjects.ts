@@ -163,4 +163,13 @@ export const SEED_PROJECTS: PortfolioProject[] = [
     preferCover: true,
     order: 13,
   },
+  {
+    id: 'proj-agencia-gratia-plena',
+    name: 'Agência Gratia Plena',
+    url: 'https://agenciagratiaplena.ai.studio/',
+    category: 'Site Institucional',
+    coverImage: '/assets/portfolio/agencia-gratia-plena.jpg',
+    preferCover: true,
+    order: 14,
+  },
 ];
