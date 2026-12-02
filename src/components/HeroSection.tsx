@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react';
-import { ArrowRight, ChevronLeft, ChevronRight, ExternalLink } from 'lucide-react';
+import { ArrowRight, ChevronLeft, ChevronRight, ExternalLink, Globe } from 'lucide-react';
 import type { PortfolioProject } from '../types/portfolio';
 import { extractHostname } from '../utils/portfolioLogic';
-import { LiveSiteViewport } from './LiveSiteViewport';
 
 interface HeroSectionProps {
   projects: PortfolioProject[];
@@ -11,6 +10,7 @@ interface HeroSectionProps {
 export function HeroSection({ projects }: HeroSectionProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [isHovered, setIsHovered] = useState(false);
+  const [failedIds, setFailedIds] = useState<Record<string, boolean>>({});
 
   const safeLength = projects.length;
   const currentIndex = safeLength > 0 ? activeIndex % safeLength : 0;
@@ -35,9 +35,13 @@ export function HeroSection({ projects }: HeroSectionProps) {
     setActiveIndex((prev) => (prev + 1) % safeLength);
   };
 
+  // Mount active, previous, and next slides simultaneously for a zero-flash 700ms crossfade
+  const prevIndex = safeLength > 0 ? (currentIndex - 1 + safeLength) % safeLength : 0;
+  const nextIndex = safeLength > 0 ? (currentIndex + 1) % safeLength : 0;
+
   return (
     <section id="inicio" className="piano-surface relative overflow-hidden pt-12 pb-24 text-white sm:pt-16 sm:pb-28 lg:pt-20 lg:pb-32">
-      {/* Subtle glossy studio specular light line */}
+      {/* Subtle glossy studio specular light */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -top-32 right-0 h-[420px] w-[520px] rounded-full bg-[#FF6B1A]/[0.09] blur-[120px]"
@@ -45,7 +49,7 @@ export function HeroSection({ projects }: HeroSectionProps) {
 
       <div className="relative mx-auto max-w-7xl px-5 sm:px-8">
         <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-10">
-          {/* Left Column: High-impact typography & single primary CTA */}
+          {/* Left Column: High-impact typography & primary CTA */}
           <div className="lg:col-span-5">
             <p className="mb-4 text-sm font-medium tracking-wide text-[#FF8433]">
               Agência de Engenharia Digital · Sites &amp; Aplicativos
@@ -117,20 +121,72 @@ export function HeroSection({ projects }: HeroSectionProps) {
                   <span className="h-1.5 w-1.5 rounded-full bg-[#24242E] ring-1 ring-white/10" />
                 </div>
 
-                {/* Screen Viewport (16:10 MacBook aspect) */}
-                <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[8px] bg-[#050507] ring-1 ring-white/10">
-                  {activeProject ? (
-                    <LiveSiteViewport
-                      project={activeProject}
-                      mode="hero"
-                      eager
-                      isPaused={isHovered}
-                    />
-                  ) : (
+                {/* Screen Viewport (16:10 MacBook aspect) with Stacked Smooth Crossfade */}
+                <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[8px] bg-[#0A0A0E] ring-1 ring-white/10">
+                  {safeLength === 0 ? (
                     <div className="flex h-full items-center justify-center text-sm text-[#9EA3B0]">
                       Nenhum projeto cadastrado ainda.
                     </div>
+                  ) : (
+                    projects.map((proj, index) => {
+                      const isActive = index === currentIndex;
+                      const shouldRender =
+                        isActive || index === prevIndex || index === nextIndex;
+                      if (!shouldRender) return null;
+
+                      const hasCover = Boolean(proj.coverImage && !failedIds[proj.id]);
+                      const hostname = extractHostname(proj.url);
+
+                      return (
+                        <div
+                          key={proj.id}
+                          aria-hidden={!isActive}
+                          className={`absolute inset-0 transition-opacity duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                            isActive ? 'z-10 opacity-100' : 'z-0 opacity-0 pointer-events-none'
+                          }`}
+                        >
+                          {hasCover ? (
+                            <img
+                              src={proj.coverImage}
+                              alt={`Página inicial do site ${proj.name}`}
+                              loading="eager"
+                              decoding="async"
+                              referrerPolicy="no-referrer"
+                              onError={() =>
+                                setFailedIds((prev) => ({ ...prev, [proj.id]: true }))
+                              }
+                              style={isHovered ? { animationPlayState: 'paused' } : undefined}
+                              className={`h-full w-full object-cover object-top ${
+                                isActive ? 'animate-hero-pan pause-on-hover' : ''
+                              }`}
+                            />
+                          ) : (
+                            <div className="flex h-full w-full flex-col justify-between bg-gradient-to-br from-[#14141B] via-[#0B0B0F] to-[#1A120D] p-6 text-white">
+                              <span className="font-mono text-[10px] text-white/55">
+                                {hostname}
+                              </span>
+                              <div>
+                                <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#FF6B1A]">
+                                  <Globe className="h-3.5 w-3.5" aria-hidden="true" />
+                                  {proj.category}
+                                </span>
+                                <p className="mt-1 font-display text-xl font-bold text-white">
+                                  {proj.name}
+                                </p>
+                              </div>
+                              <span className="text-xs text-white/45">{hostname}</span>
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })
                   )}
+
+                  {/* Subtle glass sheen */}
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-tr from-transparent via-white/[0.015] to-white/[0.06]"
+                  />
 
                   {/* Discreet Previous / Next Carousel Arrows */}
                   {safeLength > 1 && (
@@ -139,7 +195,7 @@ export function HeroSection({ projects }: HeroSectionProps) {
                         type="button"
                         onClick={handlePrev}
                         aria-label="Projeto anterior no notebook"
-                        className="absolute top-1/2 left-2.5 z-20 flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-[#08080A]/75 text-white backdrop-blur-md transition-all hover:border-[#FF6B1A] hover:bg-[#FF6B1A] hover:text-[#08080A] focus-visible:outline-2 focus-visible:outline-[#FF6B1A]"
+                        className="absolute top-1/2 left-2.5 z-20 flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-[#08080A]/75 text-white backdrop-blur-md transition-all duration-200 hover:border-[#FF6B1A] hover:bg-[#FF6B1A] hover:text-[#08080A] focus-visible:outline-2 focus-visible:outline-[#FF6B1A]"
                       >
                         <ChevronLeft className="h-4 w-4" aria-hidden="true" />
                       </button>
@@ -148,7 +204,7 @@ export function HeroSection({ projects }: HeroSectionProps) {
                         type="button"
                         onClick={handleNext}
                         aria-label="Próximo projeto no notebook"
-                        className="absolute top-1/2 right-2.5 z-20 flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-[#08080A]/75 text-white backdrop-blur-md transition-all hover:border-[#FF6B1A] hover:bg-[#FF6B1A] hover:text-[#08080A] focus-visible:outline-2 focus-visible:outline-[#FF6B1A]"
+                        className="absolute top-1/2 right-2.5 z-20 flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-[#08080A]/75 text-white backdrop-blur-md transition-all duration-200 hover:border-[#FF6B1A] hover:bg-[#FF6B1A] hover:text-[#08080A] focus-visible:outline-2 focus-visible:outline-[#FF6B1A]"
                       >
                         <ChevronRight className="h-4 w-4" aria-hidden="true" />
                       </button>
@@ -165,7 +221,7 @@ export function HeroSection({ projects }: HeroSectionProps) {
                 <div className="mx-auto h-1.5 w-24 rounded-b-md bg-[#0A0A0D] ring-1 ring-white/10" />
               </div>
 
-              {/* Carousel Info & Dot Indicators (two balanced rows, no orphan dots) */}
+              {/* Carousel Info & Dot Indicators */}
               {activeProject && (
                 <div className="mt-5 flex flex-col gap-3">
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#C9CCD6]">
@@ -212,7 +268,7 @@ export function HeroSection({ projects }: HeroSectionProps) {
                             aria-selected={isActive}
                             aria-label={`Exibir ${proj.name}`}
                             onClick={() => setActiveIndex(index)}
-                            className={`h-1.5 cursor-pointer rounded-full transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF6B1A] ${
+                            className={`h-1.5 cursor-pointer rounded-full transition-all duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF6B1A] ${
                               isActive
                                 ? 'w-5 bg-[#FF6B1A]'
                                 : 'w-1.5 bg-white/25 hover:bg-white/50'

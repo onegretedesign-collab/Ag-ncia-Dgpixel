@@ -49,35 +49,32 @@
   background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
 }
 
-/* Compositor-only smooth vertical auto-scroll inside live monitor & laptop screens */
-@keyframes screenAutoScroll {
-  0%, 8% {
-    transform: translateY(0%);
+/* Compositor-only smooth gentle motion for hero laptop preview & shimmer placeholder */
+@keyframes heroGentlePan {
+  0% {
+    transform: scale(1) translateY(0%);
   }
-  48%, 56% {
-    transform: translateY(-48%);
-  }
-  92%, 100% {
-    transform: translateY(0%);
+  100% {
+    transform: scale(1.045) translateY(-2.5%);
   }
 }
 
-@keyframes heroScreenAutoScroll {
-  0%, 10% {
-    transform: translateY(0%);
+@keyframes shimmerSweep {
+  0% {
+    transform: translateX(-100%);
   }
-  82%, 100% {
-    transform: translateY(-44%);
+  100% {
+    transform: translateX(100%);
   }
 }
 
-.animate-monitor-scroll {
-  animation: screenAutoScroll 22s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+.animate-hero-pan {
+  animation: heroGentlePan 5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
   will-change: transform;
 }
 
-.animate-hero-scroll {
-  animation: heroScreenAutoScroll 5s cubic-bezier(0.25, 0.1, 0.25, 1) infinite;
+.animate-shimmer {
+  animation: shimmerSweep 1.6s ease-in-out infinite;
   will-change: transform;
 }
 
@@ -87,8 +84,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-monitor-scroll,
-  .animate-hero-scroll {
+  .animate-hero-pan,
+  .animate-shimmer {
     animation: none !important;
   }
 }

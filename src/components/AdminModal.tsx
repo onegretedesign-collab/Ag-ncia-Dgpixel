@@ -455,7 +455,7 @@ export function AdminModal({
                         className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-white/12 px-3 text-xs font-medium text-[#9EA3B0] transition-colors hover:border-white/25 hover:text-white"
                       >
                         <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>Restaurar lista padrão (14)</span>
+                        <span>Restaurar lista padrão (13)</span>
                       </button>
                     </div>
                   </form>
