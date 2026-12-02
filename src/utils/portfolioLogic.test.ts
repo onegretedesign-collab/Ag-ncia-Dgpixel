@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   buildAdminOutreachWhatsAppUrl,
+  buildDirectWhatsAppUrl,
   buildLeadWhatsAppUrl,
   extractHostname,
   formatBrazilianPhone,
@@ -11,7 +12,7 @@ import {
   reorderProjects,
   validateLeadForm,
 } from './portfolioLogic';
-import { SEED_PROJECTS } from '../data/seedProjects';
+import { AGENCY_CONTACT, DEFAULT_AGENCY_WHATSAPP, SEED_PROJECTS } from '../data/seedProjects';
 
 test('formatBrazilianPhone masks 10 and 11 digit numbers cleanly', () => {
   assert.equal(formatBrazilianPhone(''), '');
@@ -108,4 +109,10 @@ test('WhatsApp URL builders encode agency and client details accurately', () => 
     createdAt: new Date().toISOString(),
   });
   assert.ok(outreach.startsWith('https://wa.me/5564999112233?text='));
+
+  assert.equal(DEFAULT_AGENCY_WHATSAPP, '5564984530700');
+  assert.equal(AGENCY_CONTACT.name, 'Rogério Negrete');
+  assert.equal(AGENCY_CONTACT.phoneDisplay, '(64) 98453-0700');
+  const direct = buildDirectWhatsAppUrl(DEFAULT_AGENCY_WHATSAPP);
+  assert.ok(direct.startsWith('https://wa.me/5564984530700?text='));
 });

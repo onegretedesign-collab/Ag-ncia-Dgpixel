@@ -1,6 +1,12 @@
 import type { PortfolioProject } from '../types/portfolio';
 
-export const DEFAULT_AGENCY_WHATSAPP = '5564999999999';
+export const DEFAULT_AGENCY_WHATSAPP = '5564984530700';
+
+export const AGENCY_CONTACT = {
+  name: 'Rogério Negrete',
+  phoneDisplay: '(64) 98453-0700',
+  whatsappDigits: DEFAULT_AGENCY_WHATSAPP,
+} as const;
 
 export const PROJECT_CATEGORIES = [
   'Site Institucional',

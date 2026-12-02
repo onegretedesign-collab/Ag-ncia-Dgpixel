@@ -1,8 +1,9 @@
 import { useState, type FormEvent } from 'react';
-import { CheckCircle2, MessageCircle, Send } from 'lucide-react';
-import { LEAD_PROJECT_TYPES, LEAD_SECTORS } from '../data/seedProjects';
+import { ArrowUpRight, CheckCircle2, MessageCircle, Send } from 'lucide-react';
+import { AGENCY_CONTACT, LEAD_PROJECT_TYPES, LEAD_SECTORS } from '../data/seedProjects';
 import type { LeadFormInput, LeadSubmission } from '../types/portfolio';
 import {
+  buildDirectWhatsAppUrl,
   buildLeadWhatsAppUrl,
   formatBrazilianPhone,
   validateLeadForm,
@@ -74,6 +75,7 @@ export function LeadCaptureSection({
   const whatsappUrl = submittedLead
     ? buildLeadWhatsAppUrl(submittedLead, agencyWhatsApp)
     : '';
+  const directWhatsAppUrl = buildDirectWhatsAppUrl(agencyWhatsApp);
 
   return (
     <section id="orcamento" className="relative bg-white py-10 sm:py-14 lg:py-16">
@@ -119,6 +121,35 @@ export function LeadCaptureSection({
                   </p>
                 </div>
               </div>
+
+              {/* Direct WhatsApp Contact Card */}
+              <a
+                href={directWhatsAppUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group mt-7 flex items-center justify-between gap-4 rounded-2xl border border-white/12 bg-white/[0.04] p-4 transition-colors duration-200 hover:border-[#FF6B1A]/60 hover:bg-[#FF6B1A]/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF6B1A]"
+              >
+                <div className="flex items-center gap-3.5">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#FF6B1A]/15 text-[#FF6B1A]">
+                    <MessageCircle className="h-5 w-5" aria-hidden="true" />
+                  </div>
+                  <div>
+                    <p className="text-[11px] font-semibold uppercase tracking-wider text-[#FF8433]">
+                      WhatsApp Direto
+                    </p>
+                    <p className="font-display text-sm font-bold text-white">
+                      {AGENCY_CONTACT.name}
+                    </p>
+                    <p className="font-mono text-xs text-[#C9CCD6]">
+                      {AGENCY_CONTACT.phoneDisplay}
+                    </p>
+                  </div>
+                </div>
+                <ArrowUpRight
+                  className="h-4 w-4 shrink-0 text-[#9EA3B0] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#FF6B1A]"
+                  aria-hidden="true"
+                />
+              </a>
             </div>
 
             {/* Right Modern Lead Capture Form */}

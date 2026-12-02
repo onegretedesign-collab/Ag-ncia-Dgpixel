@@ -6,13 +6,12 @@ import { HeroSection } from './components/HeroSection';
 import { LeadCaptureSection } from './components/LeadCaptureSection';
 import { PortfolioSection } from './components/PortfolioSection';
 import { ServicesSection } from './components/ServicesSection';
+import { DEFAULT_AGENCY_WHATSAPP } from './data/seedProjects';
 import type { LeadSubmission, PortfolioProject } from './types/portfolio';
 import {
-  loadAgencyWhatsApp,
   loadLeads,
   loadProjects,
   resetProjectsToSeed,
-  saveAgencyWhatsApp,
   saveLeads,
   saveProjects,
 } from './utils/storage';
@@ -20,7 +19,6 @@ import {
 export default function App() {
   const [projects, setProjects] = useState<PortfolioProject[]>(() => loadProjects());
   const [leads, setLeads] = useState<LeadSubmission[]>(() => loadLeads());
-  const [agencyWhatsApp, setAgencyWhatsApp] = useState<string>(() => loadAgencyWhatsApp());
   const [adminOpen, setAdminOpen] = useState(false);
 
   const handleUpdateProjects = (next: PortfolioProject[]) => {
@@ -50,12 +48,6 @@ export default function App() {
     });
   };
 
-  const handleUpdateAgencyWhatsApp = (phone: string) => {
-    const cleaned = phone.replace(/\D/g, '') || '5564999999999';
-    setAgencyWhatsApp(cleaned);
-    saveAgencyWhatsApp(cleaned);
-  };
-
   return (
     <div className="min-h-screen bg-white text-[#0B0B0E]">
       <Header onOpenAdmin={() => setAdminOpen(true)} />
@@ -65,7 +57,7 @@ export default function App() {
         <ServicesSection />
         <PortfolioSection projects={projects} />
         <LeadCaptureSection
-          agencyWhatsApp={agencyWhatsApp}
+          agencyWhatsApp={DEFAULT_AGENCY_WHATSAPP}
           onAddLead={handleAddLead}
         />
       </main>
@@ -77,11 +69,9 @@ export default function App() {
         onClose={() => setAdminOpen(false)}
         projects={projects}
         leads={leads}
-        agencyWhatsApp={agencyWhatsApp}
         onUpdateProjects={handleUpdateProjects}
         onResetProjects={handleResetProjects}
         onDeleteLead={handleDeleteLead}
-        onUpdateAgencyWhatsApp={handleUpdateAgencyWhatsApp}
       />
     </div>
   );

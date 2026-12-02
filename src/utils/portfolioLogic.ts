@@ -119,11 +119,19 @@ export function getUniqueCategories(projects: PortfolioProject[]): string[] {
   return ordered;
 }
 
+export function buildDirectWhatsAppUrl(
+  agencyPhone: string = '5564984530700',
+  message: string = 'Olá, Rogério! Vi o portfólio da Agência Dgpixel e gostaria de conversar sobre um projeto.'
+): string {
+  const cleanAgency = agencyPhone.replace(/\D/g, '') || '5564984530700';
+  return `https://wa.me/${cleanAgency}?text=${encodeURIComponent(message)}`;
+}
+
 export function buildLeadWhatsAppUrl(
   lead: Pick<LeadSubmission, 'name' | 'phone' | 'email' | 'sector' | 'projectType' | 'description'>,
   agencyPhone: string
 ): string {
-  const cleanAgency = agencyPhone.replace(/\D/g, '') || '5564999999999';
+  const cleanAgency = agencyPhone.replace(/\D/g, '') || '5564984530700';
   const lines = [
     'Olá, Agência Dgpixel! Gostaria de solicitar um orçamento:',
     '',

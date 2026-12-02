@@ -29,11 +29,9 @@ interface AdminModalProps {
   onClose: () => void;
   projects: PortfolioProject[];
   leads: LeadSubmission[];
-  agencyWhatsApp: string;
   onUpdateProjects: (next: PortfolioProject[]) => void;
   onResetProjects: () => void;
   onDeleteLead: (id: string) => void;
-  onUpdateAgencyWhatsApp: (phone: string) => void;
 }
 
 const ADMIN_PASSCODE = 'admin123';
@@ -43,11 +41,9 @@ export function AdminModal({
   onClose,
   projects,
   leads,
-  agencyWhatsApp,
   onUpdateProjects,
   onResetProjects,
   onDeleteLead,
-  onUpdateAgencyWhatsApp,
 }: AdminModalProps) {
   const [authenticated, setAuthenticated] = useState(false);
   const [passwordInput, setPasswordInput] = useState('');
@@ -62,14 +58,6 @@ export function AdminModal({
   const [coverImageInput, setCoverImageInput] = useState('');
   const [preferCoverInput, setPreferCoverInput] = useState(false);
   const [projectError, setProjectError] = useState('');
-
-  // WhatsApp config input
-  const [whatsAppInput, setWhatsAppInput] = useState(agencyWhatsApp);
-  const [whatsAppSaved, setWhatsAppSaved] = useState(false);
-
-  useEffect(() => {
-    setWhatsAppInput(agencyWhatsApp);
-  }, [agencyWhatsApp]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -174,13 +162,6 @@ export function AdminModal({
 
   const handleMove = (id: string, direction: 'up' | 'down') => {
     onUpdateProjects(reorderProjects(projects, id, direction));
-  };
-
-  const handleSaveWhatsApp = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    onUpdateAgencyWhatsApp(whatsAppInput);
-    setWhatsAppSaved(true);
-    window.setTimeout(() => setWhatsAppSaved(false), 2500);
   };
 
   return (
@@ -538,35 +519,6 @@ export function AdminModal({
                       ))}
                     </div>
                   </div>
-
-                  {/* Agency WhatsApp Number Configuration */}
-                  <form
-                    onSubmit={handleSaveWhatsApp}
-                    className="flex flex-col justify-between gap-3 rounded-xl border border-white/10 bg-[#121218] p-4 sm:flex-row sm:items-end"
-                  >
-                    <div className="flex-1">
-                      <label
-                        htmlFor="admin-agency-whatsapp"
-                        className="mb-1 block text-xs font-semibold text-[#D6D9E2]"
-                      >
-                        WhatsApp da Agência Dgpixel (com DDI + DDD, apenas números)
-                      </label>
-                      <input
-                        id="admin-agency-whatsapp"
-                        type="text"
-                        value={whatsAppInput}
-                        onChange={(e) => setWhatsAppInput(e.target.value)}
-                        placeholder="5564999999999"
-                        className="min-h-10 w-full rounded-lg border border-white/15 bg-[#08080B] px-3 font-mono text-sm text-white focus:border-[#FF6B1A] focus:outline-none"
-                      />
-                    </div>
-                    <button
-                      type="submit"
-                      className="inline-flex min-h-10 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-[#FF6B1A]/50 bg-[#FF6B1A]/15 px-4 text-xs font-bold text-[#FF8433] transition-colors hover:bg-[#FF6B1A] hover:text-[#08080A]"
-                    >
-                      {whatsAppSaved ? 'Número salvo' : 'Salvar WhatsApp'}
-                    </button>
-                  </form>
                 </div>
               ) : (
                 /* Leads List Tab */

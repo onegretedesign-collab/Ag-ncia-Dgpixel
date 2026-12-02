@@ -1,5 +1,6 @@
-import { Lightbulb, ShieldCheck, TrendingUp, Users } from 'lucide-react';
-import { BrandMark } from './BrandMark';
+import { Lightbulb, MessageCircle, ShieldCheck, TrendingUp, Users } from 'lucide-react';
+import { AGENCY_CONTACT } from '../data/seedProjects';
+import { buildDirectWhatsAppUrl } from '../utils/portfolioLogic';
 
 const DIFFERENTIALS = [
   { label: 'Soluções Criativas', icon: Lightbulb },
@@ -10,6 +11,7 @@ const DIFFERENTIALS = [
 
 export function Footer() {
   const year = new Date().getFullYear();
+  const directWhatsAppUrl = buildDirectWhatsAppUrl(AGENCY_CONTACT.whatsappDigits);
 
   return (
     <footer className="bg-white pt-6 pb-12">
@@ -32,13 +34,40 @@ export function Footer() {
           })}
         </div>
 
-        {/* Bottom Copyright & Brand Bar */}
-        <div className="mt-8 flex flex-col items-center justify-between gap-4 sm:flex-row">
-          <div className="flex items-center gap-2.5">
-            <BrandMark size={28} />
-            <span className="font-display text-sm font-extrabold tracking-tight text-[#0B0B0E]">
-              Agência <span className="text-[#D44700]">Dgpixel</span>
+        {/* Bottom Copyright, Contact & Brand Bar */}
+        <div className="mt-8 flex flex-col items-center justify-between gap-4 lg:flex-row">
+          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
+            <a
+              href="#inicio"
+              className="flex shrink-0 items-center focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FF6B1A]"
+            >
+              <img
+                src="/assets/logo-dgpixel-light.png"
+                alt="Agência Dgpixel"
+                width={862}
+                height={161}
+                decoding="async"
+                className="h-7 w-auto object-contain"
+              />
+            </a>
+
+            <span aria-hidden="true" className="hidden text-[#D1D5DB] sm:inline">
+              |
             </span>
+
+            <a
+              href={directWhatsAppUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0B0B0E] transition-colors hover:text-[#D44700]"
+            >
+              <MessageCircle className="h-3.5 w-3.5 text-[#FF6B1A]" aria-hidden="true" />
+              <span>{AGENCY_CONTACT.name}</span>
+              <span aria-hidden="true" className="text-[#9CA3AF]">
+                ·
+              </span>
+              <span className="font-mono">{AGENCY_CONTACT.phoneDisplay}</span>
+            </a>
           </div>
 
           <p className="text-xs text-[#525760]">
