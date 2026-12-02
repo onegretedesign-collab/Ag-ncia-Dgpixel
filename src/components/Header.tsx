@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { Lock, Menu, X } from 'lucide-react';
-import { BrandMark } from './BrandMark';
 
 interface HeaderProps {
   onOpenAdmin: () => void;
@@ -19,15 +18,19 @@ export function Header({ onOpenAdmin }: HeaderProps) {
   return (
     <header className="sticky top-0 z-40 border-b border-white/10 bg-[#060608]/92 backdrop-blur-md">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3.5 sm:gap-8 sm:px-8">
-        {/* Zone 1: Brand Wordmark */}
+        {/* Zone 1: Brand Logo */}
         <a
           href="#inicio"
-          className="flex shrink-0 items-center gap-2 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FF6B1A] sm:gap-2.5"
+          className="flex shrink-0 items-center focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FF6B1A]"
         >
-          <BrandMark size={32} />
-          <span className="font-display text-base font-extrabold tracking-tight text-white sm:text-lg">
-            Agência <span className="text-[#FF6B1A]">Dgpixel</span>
-          </span>
+          <img
+            src="/assets/logo-dgpixel.png"
+            alt="Agência Dgpixel"
+            width={862}
+            height={161}
+            decoding="async"
+            className="h-7 w-auto object-contain sm:h-9"
+          />
         </a>
 
         {/* Zone 2: Clean single-line nav links */}
