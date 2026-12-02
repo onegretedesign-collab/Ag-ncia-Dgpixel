@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowRight, ChevronLeft, ChevronRight, ExternalLink, Globe } from 'lucide-react';
+import { ArrowRight, ChevronLeft, ChevronRight, ExternalLink } from 'lucide-react';
 import type { PortfolioProject } from '../types/portfolio';
 import { extractHostname } from '../utils/portfolioLogic';
 
@@ -9,21 +9,21 @@ interface HeroSectionProps {
 
 export function HeroSection({ projects }: HeroSectionProps) {
   const [activeIndex, setActiveIndex] = useState(0);
-  const [isHovered, setIsHovered] = useState(false);
+  const [isPaused, setIsPaused] = useState(false);
   const [failedIds, setFailedIds] = useState<Record<string, boolean>>({});
 
   const safeLength = projects.length;
   const currentIndex = safeLength > 0 ? activeIndex % safeLength : 0;
   const activeProject = projects[currentIndex] ?? null;
 
-  // Automatic 5-second carousel cycle (pauses while hovering the laptop)
+  // Automatic 5-second background slideshow cycle (pure crossfade, zero zoom)
   useEffect(() => {
-    if (safeLength <= 1 || isHovered) return;
+    if (safeLength <= 1 || isPaused) return;
     const timer = window.setInterval(() => {
       setActiveIndex((prev) => (prev + 1) % safeLength);
     }, 5000);
     return () => window.clearInterval(timer);
-  }, [safeLength, isHovered]);
+  }, [safeLength, isPaused]);
 
   const handlePrev = () => {
     if (safeLength <= 1) return;
@@ -35,260 +35,190 @@ export function HeroSection({ projects }: HeroSectionProps) {
     setActiveIndex((prev) => (prev + 1) % safeLength);
   };
 
-  // Mount active, previous, and next slides simultaneously for a zero-flash 700ms crossfade
   const prevIndex = safeLength > 0 ? (currentIndex - 1 + safeLength) % safeLength : 0;
   const nextIndex = safeLength > 0 ? (currentIndex + 1) % safeLength : 0;
 
   return (
-    <section id="inicio" className="piano-surface relative overflow-hidden pt-12 pb-24 text-white sm:pt-16 sm:pb-28 lg:pt-20 lg:pb-32">
-      {/* Subtle glossy studio specular light */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-32 right-0 h-[420px] w-[520px] rounded-full bg-[#FF6B1A]/[0.09] blur-[120px]"
-      />
+    <section
+      id="inicio"
+      onMouseEnter={() => setIsPaused(true)}
+      onMouseLeave={() => setIsPaused(false)}
+      className="relative overflow-hidden bg-[#050507] pt-16 pb-28 text-white sm:pt-24 sm:pb-32 lg:pt-28 lg:pb-36"
+    >
+      {/* Full-bleed static homepage slideshow in the dark background (NO zoom / NO scale) */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+        {projects.map((proj, index) => {
+          const isActive = index === currentIndex;
+          const shouldRender = isActive || index === prevIndex || index === nextIndex;
+          if (!shouldRender || !proj.coverImage || failedIds[proj.id]) return null;
 
-      <div className="relative mx-auto max-w-7xl px-5 sm:px-8">
-        <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-10">
-          {/* Left Column: High-impact typography & primary CTA */}
-          <div className="lg:col-span-5">
-            <p className="mb-4 text-sm font-medium tracking-wide text-[#FF8433]">
-              Agência de Engenharia Digital · Sites &amp; Aplicativos
-            </p>
+          return (
+            <img
+              key={proj.id}
+              src={proj.coverImage}
+              alt=""
+              loading="eager"
+              decoding="async"
+              referrerPolicy="no-referrer"
+              onError={() =>
+                setFailedIds((prev) => ({ ...prev, [proj.id]: true }))
+              }
+              className={`absolute inset-0 h-full w-full object-cover object-top transition-opacity duration-1000 ease-in-out ${
+                isActive ? 'opacity-45' : 'opacity-0'
+              }`}
+            />
+          );
+        })}
 
-            <h1 className="font-display text-[clamp(2.35rem,4.4vw,3.9rem)] font-extrabold leading-[1.06] tracking-tight text-white [text-wrap:balance]">
-              Construa sua{' '}
-              <span className="text-[#FF6B1A]">Presença Digital</span>
-            </h1>
+        {/* Directional Black Piano scrim: strong legibility on the left, subtle clarity on the right */}
+        <div className="absolute inset-0 bg-gradient-to-r from-[#050507]/95 via-[#07070B]/78 to-[#07070B]/48" />
 
-            <p className="mt-5 max-w-lg text-base leading-relaxed text-[#C9CCD6] sm:text-lg">
-              Soluções modernas em sites institucionais, landing pages de alta conversão e aplicativos sob medida para impulsionar o seu negócio.
-            </p>
+        {/* Vertical top/bottom vignette for seamless header & curved wave integration */}
+        <div className="absolute inset-0 bg-gradient-to-b from-[#050507]/70 via-transparent to-[#050507]/90" />
 
-            <div className="mt-8 flex flex-wrap items-center gap-4">
-              <a
-                href="#orcamento"
-                className="inline-flex min-h-12 shrink-0 items-center gap-2.5 whitespace-nowrap rounded-xl bg-[#FF6B1A] px-6 py-3 text-sm font-bold text-[#08080A] shadow-[0_10px_30px_rgba(255,107,26,0.28)] transition-all duration-150 hover:bg-[#FF7F33] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF6B1A]"
-              >
-                <span>Solicitar Orçamento</span>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </a>
+        {/* Subtle warm Neon Orange studio edge accent */}
+        <div className="absolute -top-28 right-0 h-[380px] w-[480px] rounded-full bg-[#FF6B1A]/[0.09] blur-[120px]" />
+      </div>
 
-              <a
-                href="#portfolio"
-                className="inline-flex min-h-12 shrink-0 items-center gap-2 whitespace-nowrap rounded-xl border border-white/15 bg-white/[0.04] px-5 py-3 text-sm font-semibold text-white transition-colors duration-150 hover:border-[#FF6B1A]/50 hover:bg-white/[0.08]"
-              >
-                <span>Explorar Portfólio</span>
-              </a>
+      {/* Foreground Content */}
+      <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-8">
+        <div className="max-w-2xl">
+          <p className="mb-4 text-sm font-medium tracking-wide text-[#FF8433]">
+            Agência de Engenharia Digital · Sites &amp; Aplicativos
+          </p>
+
+          <h1 className="font-display text-[clamp(2.5rem,5vw,4.25rem)] font-extrabold leading-[1.06] tracking-tight text-white [text-wrap:balance]">
+            Construa sua{' '}
+            <span className="text-[#FF6B1A]">Presença Digital</span>
+          </h1>
+
+          <p className="mt-5 max-w-xl text-base leading-relaxed text-[#D4D7E0] sm:text-lg">
+            Soluções modernas em sites institucionais, landing pages de alta conversão e aplicativos sob medida para impulsionar o seu negócio.
+          </p>
+
+          <div className="mt-8 flex flex-wrap items-center gap-4">
+            <a
+              href="#orcamento"
+              className="inline-flex min-h-12 shrink-0 items-center gap-2.5 whitespace-nowrap rounded-xl bg-[#FF6B1A] px-6 py-3 text-sm font-bold text-[#08080A] shadow-[0_10px_30px_rgba(255,107,26,0.3)] transition-colors duration-150 hover:bg-[#FF7F33] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF6B1A]"
+            >
+              <span>Solicitar Orçamento</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </a>
+
+            <a
+              href="#portfolio"
+              className="inline-flex min-h-12 shrink-0 items-center gap-2 whitespace-nowrap rounded-xl border border-white/20 bg-[#08080C]/65 px-5 py-3 text-sm font-semibold text-white backdrop-blur-md transition-colors duration-150 hover:border-[#FF6B1A]/60 hover:bg-[#0B0B10]/85"
+            >
+              <span>Explorar Portfólio</span>
+            </a>
+          </div>
+        </div>
+
+        {/* Bottom row: quiet proof metrics on left + subtle background-site indicator & controls on right */}
+        <div className="mt-14 flex flex-col justify-between gap-8 border-t border-white/12 pt-7 lg:flex-row lg:items-end">
+          <div className="grid max-w-md grid-cols-3 gap-6">
+            <div>
+              <p className="font-display text-xl font-bold whitespace-nowrap tabular-nums text-white sm:text-2xl">
+                {projects.length}+
+              </p>
+              <p className="mt-0.5 text-xs text-[#B2B7C4]">Projetos no ar</p>
             </div>
-
-            {/* Quiet proof metrics row */}
-            <div className="mt-10 grid grid-cols-3 gap-4 border-t border-white/10 pt-6">
-              <div>
-                <p className="font-display text-xl font-bold whitespace-nowrap tabular-nums text-white sm:text-2xl">
-                  {projects.length}+
-                </p>
-                <p className="mt-0.5 text-xs text-[#9EA3B0]">Projetos no ar</p>
-              </div>
-              <div>
-                <p className="font-display text-xl font-bold whitespace-nowrap tabular-nums text-white sm:text-2xl">
-                  100%
-                </p>
-                <p className="mt-0.5 text-xs text-[#9EA3B0]">Responsivos</p>
-              </div>
-              <div>
-                <p className="font-display text-xl font-bold whitespace-nowrap tabular-nums text-[#FF6B1A] sm:text-2xl">
-                  24h
-                </p>
-                <p className="mt-0.5 text-xs text-[#9EA3B0]">Retorno ágil</p>
-              </div>
+            <div>
+              <p className="font-display text-xl font-bold whitespace-nowrap tabular-nums text-white sm:text-2xl">
+                100%
+              </p>
+              <p className="mt-0.5 text-xs text-[#B2B7C4]">Responsivos</p>
+            </div>
+            <div>
+              <p className="font-display text-xl font-bold whitespace-nowrap tabular-nums text-[#FF6B1A] sm:text-2xl">
+                24h
+              </p>
+              <p className="mt-0.5 text-xs text-[#B2B7C4]">Retorno ágil</p>
             </div>
           </div>
 
-          {/* Right Column: Realistic MacBook Pro Interactive Carousel */}
-          <div
-            className="group lg:col-span-7"
-            onMouseEnter={() => setIsHovered(true)}
-            onMouseLeave={() => setIsHovered(false)}
-          >
-            <div className="relative mx-auto w-full max-w-[660px]">
-              {/* Laptop Lid / Bezel */}
-              <div className="relative rounded-t-[20px] border-[3px] border-[#2B2B34] bg-[#0B0B0F] p-2.5 pb-3 shadow-[0_32px_70px_-15px_rgba(0,0,0,0.85),0_0_0_1px_rgba(255,255,255,0.08)] sm:rounded-t-[24px] sm:p-3.5 sm:pb-4">
-                {/* Camera notch */}
-                <div
-                  aria-hidden="true"
-                  className="mx-auto mb-2 flex h-3 w-20 items-center justify-center rounded-b-lg bg-[#050507]"
+          {activeProject && (
+            <div className="flex flex-col gap-3 sm:items-end">
+              <div className="flex flex-wrap items-center gap-2 text-xs text-[#D4D7E0]">
+                <span className="text-[#9EA3B0]">Em destaque no fundo:</span>
+                <span
+                  className="font-semibold text-white"
+                  data-testid="hero-active-project"
                 >
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#24242E] ring-1 ring-white/10" />
-                </div>
-
-                {/* Screen Viewport (16:10 MacBook aspect) with Stacked Smooth Crossfade */}
-                <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[8px] bg-[#0A0A0E] ring-1 ring-white/10">
-                  {safeLength === 0 ? (
-                    <div className="flex h-full items-center justify-center text-sm text-[#9EA3B0]">
-                      Nenhum projeto cadastrado ainda.
-                    </div>
-                  ) : (
-                    projects.map((proj, index) => {
-                      const isActive = index === currentIndex;
-                      const shouldRender =
-                        isActive || index === prevIndex || index === nextIndex;
-                      if (!shouldRender) return null;
-
-                      const hasCover = Boolean(proj.coverImage && !failedIds[proj.id]);
-                      const hostname = extractHostname(proj.url);
-
-                      return (
-                        <div
-                          key={proj.id}
-                          aria-hidden={!isActive}
-                          className={`absolute inset-0 transition-opacity duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-                            isActive ? 'z-10 opacity-100' : 'z-0 opacity-0 pointer-events-none'
-                          }`}
-                        >
-                          {hasCover ? (
-                            <img
-                              src={proj.coverImage}
-                              alt={`Página inicial do site ${proj.name}`}
-                              loading="eager"
-                              decoding="async"
-                              referrerPolicy="no-referrer"
-                              onError={() =>
-                                setFailedIds((prev) => ({ ...prev, [proj.id]: true }))
-                              }
-                              style={isHovered ? { animationPlayState: 'paused' } : undefined}
-                              className={`h-full w-full object-cover object-top ${
-                                isActive ? 'animate-hero-pan pause-on-hover' : ''
-                              }`}
-                            />
-                          ) : (
-                            <div className="flex h-full w-full flex-col justify-between bg-gradient-to-br from-[#14141B] via-[#0B0B0F] to-[#1A120D] p-6 text-white">
-                              <span className="font-mono text-[10px] text-white/55">
-                                {hostname}
-                              </span>
-                              <div>
-                                <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#FF6B1A]">
-                                  <Globe className="h-3.5 w-3.5" aria-hidden="true" />
-                                  {proj.category}
-                                </span>
-                                <p className="mt-1 font-display text-xl font-bold text-white">
-                                  {proj.name}
-                                </p>
-                              </div>
-                              <span className="text-xs text-white/45">{hostname}</span>
-                            </div>
-                          )}
-                        </div>
-                      );
-                    })
-                  )}
-
-                  {/* Subtle glass sheen */}
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-tr from-transparent via-white/[0.015] to-white/[0.06]"
-                  />
-
-                  {/* Discreet Previous / Next Carousel Arrows */}
-                  {safeLength > 1 && (
-                    <>
-                      <button
-                        type="button"
-                        onClick={handlePrev}
-                        aria-label="Projeto anterior no notebook"
-                        className="absolute top-1/2 left-2.5 z-20 flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-[#08080A]/75 text-white backdrop-blur-md transition-all duration-200 hover:border-[#FF6B1A] hover:bg-[#FF6B1A] hover:text-[#08080A] focus-visible:outline-2 focus-visible:outline-[#FF6B1A]"
-                      >
-                        <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={handleNext}
-                        aria-label="Próximo projeto no notebook"
-                        className="absolute top-1/2 right-2.5 z-20 flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-[#08080A]/75 text-white backdrop-blur-md transition-all duration-200 hover:border-[#FF6B1A] hover:bg-[#FF6B1A] hover:text-[#08080A] focus-visible:outline-2 focus-visible:outline-[#FF6B1A]"
-                      >
-                        <ChevronRight className="h-4 w-4" aria-hidden="true" />
-                      </button>
-                    </>
-                  )}
-                </div>
+                  {activeProject.name}
+                </span>
+                <span aria-hidden="true" className="text-white/30">·</span>
+                <a
+                  href={activeProject.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex shrink-0 items-center gap-1 font-medium text-[#FF6B1A] hover:underline"
+                >
+                  <span>{extractHostname(activeProject.url)}</span>
+                  <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                </a>
               </div>
 
-              {/* MacBook Metallic Obsidian Hinge & Base Deck */}
-              <div
-                aria-hidden="true"
-                className="relative h-4 w-full rounded-b-[14px] border-t border-white/15 bg-gradient-to-b from-[#2B2B33] via-[#1B1B22] to-[#0E0E12] shadow-[0_18px_35px_rgba(0,0,0,0.65)] sm:mx-[-2.5%] sm:h-5 sm:w-[105%]"
-              >
-                <div className="mx-auto h-1.5 w-24 rounded-b-md bg-[#0A0A0D] ring-1 ring-white/10" />
-              </div>
+              <div className="flex items-center gap-3">
+                <span className="font-mono text-[11px] tabular-nums text-[#B2B7C4]">
+                  {String(currentIndex + 1).padStart(2, '0')} / {String(projects.length).padStart(2, '0')}
+                </span>
 
-              {/* Carousel Info & Dot Indicators */}
-              {activeProject && (
-                <div className="mt-5 flex flex-col gap-3">
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#C9CCD6]">
-                    <div className="flex min-w-0 items-center gap-2">
-                      <span
-                        className="truncate font-semibold text-white"
-                        data-testid="hero-active-project"
-                      >
-                        {activeProject.name}
-                      </span>
-                      <span aria-hidden="true" className="text-white/30">·</span>
-                      <span className="truncate text-[#9EA3B0]">{activeProject.category}</span>
-                    </div>
-
-                    <a
-                      href={activeProject.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex shrink-0 items-center gap-1 font-medium text-[#FF6B1A] hover:underline"
-                    >
-                      <span>{extractHostname(activeProject.url)}</span>
-                      <ExternalLink className="h-3 w-3" aria-hidden="true" />
-                    </a>
-                  </div>
-
-                  {/* Single-row dot pagination with tabular counter */}
-                  <div className="flex items-center justify-between gap-3">
-                    <span className="font-mono text-[11px] tabular-nums text-[#9EA3B0]">
-                      {String(currentIndex + 1).padStart(2, '0')} / {String(projects.length).padStart(2, '0')}
-                    </span>
-
-                    <div
-                      className="flex items-center gap-1.5"
-                      role="tablist"
-                      aria-label="Selecionar projeto no notebook"
-                    >
-                      {projects.map((proj, index) => {
-                        const isActive = index === currentIndex;
-                        return (
-                          <button
-                            key={proj.id}
-                            type="button"
-                            role="tab"
-                            aria-selected={isActive}
-                            aria-label={`Exibir ${proj.name}`}
-                            onClick={() => setActiveIndex(index)}
-                            className={`h-1.5 cursor-pointer rounded-full transition-all duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF6B1A] ${
-                              isActive
-                                ? 'w-5 bg-[#FF6B1A]'
-                                : 'w-1.5 bg-white/25 hover:bg-white/50'
-                            }`}
-                          />
-                        );
-                      })}
-                    </div>
-                  </div>
+                <div
+                  className="flex items-center gap-1.5"
+                  role="tablist"
+                  aria-label="Selecionar projeto de fundo do banner"
+                >
+                  {projects.map((proj, index) => {
+                    const isActive = index === currentIndex;
+                    return (
+                      <button
+                        key={proj.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={isActive}
+                        aria-label={`Exibir ${proj.name}`}
+                        onClick={() => setActiveIndex(index)}
+                        className={`h-1.5 cursor-pointer rounded-full transition-all duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF6B1A] ${
+                          isActive
+                            ? 'w-5 bg-[#FF6B1A]'
+                            : 'w-1.5 bg-white/30 hover:bg-white/60'
+                        }`}
+                      />
+                    );
+                  })}
                 </div>
-              )}
+
+                {safeLength > 1 && (
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={handlePrev}
+                      aria-label="Projeto anterior no banner"
+                      className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-white/15 bg-[#08080A]/75 text-white backdrop-blur-md transition-colors hover:border-[#FF6B1A] hover:bg-[#FF6B1A] hover:text-[#08080A]"
+                    >
+                      <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleNext}
+                      aria-label="Próximo projeto no banner"
+                      className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-white/15 bg-[#08080A]/75 text-white backdrop-blur-md transition-colors hover:border-[#FF6B1A] hover:bg-[#FF6B1A] hover:text-[#08080A]"
+                    >
+                      <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                  </div>
+                )}
+              </div>
             </div>
-          </div>
+          )}
         </div>
       </div>
 
       {/* Organic curved wave divider transitioning from Black Piano to Crisp White */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute right-0 bottom-0 left-0 overflow-hidden leading-none"
+        className="pointer-events-none absolute right-0 bottom-0 left-0 z-10 overflow-hidden leading-none"
       >
         <svg
           viewBox="0 0 1440 86"

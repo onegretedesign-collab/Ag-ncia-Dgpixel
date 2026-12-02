@@ -49,16 +49,7 @@
   background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
 }
 
-/* Compositor-only smooth gentle motion for hero laptop preview & shimmer placeholder */
-@keyframes heroGentlePan {
-  0% {
-    transform: scale(1) translateY(0%);
-  }
-  100% {
-    transform: scale(1.045) translateY(-2.5%);
-  }
-}
-
+/* Compositor-only shimmer placeholder animation */
 @keyframes shimmerSweep {
   0% {
     transform: translateX(-100%);
@@ -68,23 +59,12 @@
   }
 }
 
-.animate-hero-pan {
-  animation: heroGentlePan 5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  will-change: transform;
-}
-
 .animate-shimmer {
   animation: shimmerSweep 1.6s ease-in-out infinite;
   will-change: transform;
 }
 
-.group:hover .pause-on-hover,
-.pause-on-hover:hover {
-  animation-play-state: paused !important;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .animate-hero-pan,
   .animate-shimmer {
     animation: none !important;
   }

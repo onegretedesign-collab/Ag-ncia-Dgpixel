@@ -154,4 +154,13 @@ export const SEED_PROJECTS: PortfolioProject[] = [
     preferCover: true,
     order: 12,
   },
+  {
+    id: 'proj-auto-eletrica-quirinopolis',
+    name: 'Auto Elétrica e Mecânica Quirinópolis',
+    url: 'https://autoeletricaquirinopolis.ai.studio/',
+    category: 'Serviços & Assistência',
+    coverImage: '/assets/portfolio/auto-eletrica-quirinopolis.jpg',
+    preferCover: true,
+    order: 13,
+  },
 ];
