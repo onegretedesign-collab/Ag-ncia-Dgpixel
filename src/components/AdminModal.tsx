@@ -1,9 +1,10 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
 import {
   ArrowDown,
   ArrowUp,
   ExternalLink,
   FolderKanban,
+  Handshake,
   Lock,
   LogOut,
   MessageCircle,
@@ -11,26 +12,31 @@ import {
   Plus,
   RotateCcw,
   Trash2,
+  Upload,
   Users,
   X,
 } from 'lucide-react';
 import { PROJECT_CATEGORIES } from '../data/seedProjects';
-import type { LeadSubmission, PortfolioProject } from '../types/portfolio';
+import type { LeadSubmission, Partner, PortfolioProject } from '../types/portfolio';
 import {
   buildAdminOutreachWhatsAppUrl,
   extractHostname,
   isValidHttpUrl,
   normalizeProjectUrl,
+  reorderPartners,
   reorderProjects,
+  validatePartnerInput,
 } from '../utils/portfolioLogic';
 
 interface AdminModalProps {
   isOpen: boolean;
   onClose: () => void;
   projects: PortfolioProject[];
+  partners: Partner[];
   leads: LeadSubmission[];
   onUpdateProjects: (next: PortfolioProject[]) => void;
   onResetProjects: () => void;
+  onUpdatePartners: (next: Partner[]) => void;
   onDeleteLead: (id: string) => void;
 }
 
@@ -40,15 +46,17 @@ export function AdminModal({
   isOpen,
   onClose,
   projects,
+  partners,
   leads,
   onUpdateProjects,
   onResetProjects,
+  onUpdatePartners,
   onDeleteLead,
 }: AdminModalProps) {
   const [authenticated, setAuthenticated] = useState(false);
   const [passwordInput, setPasswordInput] = useState('');
   const [authError, setAuthError] = useState('');
-  const [activeTab, setActiveTab] = useState<'projects' | 'leads'>('projects');
+  const [activeTab, setActiveTab] = useState<'projects' | 'partners' | 'leads'>('projects');
 
   // Project add/edit form state
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -58,6 +66,13 @@ export function AdminModal({
   const [coverImageInput, setCoverImageInput] = useState('');
   const [preferCoverInput, setPreferCoverInput] = useState(false);
   const [projectError, setProjectError] = useState('');
+
+  // Partner add/edit form state
+  const [editingPartnerId, setEditingPartnerId] = useState<string | null>(null);
+  const [partnerNameInput, setPartnerNameInput] = useState('');
+  const [partnerLogoInput, setPartnerLogoInput] = useState('');
+  const [partnerUrlInput, setPartnerUrlInput] = useState('');
+  const [partnerError, setPartnerError] = useState('');
 
   useEffect(() => {
     if (!isOpen) return;
@@ -164,6 +179,127 @@ export function AdminModal({
     onUpdateProjects(reorderProjects(projects, id, direction));
   };
 
+  const resetPartnerForm = () => {
+    setEditingPartnerId(null);
+    setPartnerNameInput('');
+    setPartnerLogoInput('');
+    setPartnerUrlInput('');
+    setPartnerError('');
+  };
+
+  const handlePartnerLogoFile = (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      setPartnerError('Selecione um arquivo de imagem válido (PNG, JPG, WebP ou SVG).');
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = typeof reader.result === 'string' ? reader.result : '';
+      if (!result) return;
+
+      // Keep SVG data URLs directly; scale raster logos cleanly to save localStorage space
+      if (file.type === 'image/svg+xml') {
+        setPartnerLogoInput(result);
+        setPartnerError('');
+        return;
+      }
+
+      const img = new Image();
+      img.onload = () => {
+        const maxW = 420;
+        const maxH = 160;
+        const scale = Math.min(1, maxW / img.width, maxH / img.height);
+        const w = Math.max(1, Math.round(img.width * scale));
+        const h = Math.max(1, Math.round(img.height * scale));
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        if (ctx) {
+          ctx.drawImage(img, 0, 0, w, h);
+          setPartnerLogoInput(canvas.toDataURL('image/png'));
+        } else {
+          setPartnerLogoInput(result);
+        }
+        setPartnerError('');
+      };
+      img.onerror = () => {
+        setPartnerLogoInput(result);
+        setPartnerError('');
+      };
+      img.src = result;
+    };
+    reader.readAsDataURL(file);
+    event.target.value = '';
+  };
+
+  const handleSavePartner = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const validation = validatePartnerInput({
+      name: partnerNameInput,
+      logoUrl: partnerLogoInput,
+      url: partnerUrlInput,
+    });
+    if (!validation.valid) {
+      setPartnerError(validation.error);
+      return;
+    }
+
+    const trimmedName = partnerNameInput.trim();
+    const trimmedLogo = partnerLogoInput.trim();
+    const normalizedUrl = normalizeProjectUrl(partnerUrlInput);
+
+    if (editingPartnerId) {
+      const updated = partners.map((item) =>
+        item.id === editingPartnerId
+          ? {
+              ...item,
+              name: trimmedName,
+              logoUrl: trimmedLogo,
+              url: normalizedUrl,
+            }
+          : item
+      );
+      onUpdatePartners(updated);
+    } else {
+      const nextPartner: Partner = {
+        id: `partner-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        name: trimmedName,
+        logoUrl: trimmedLogo,
+        url: normalizedUrl,
+        order: partners.length,
+      };
+      onUpdatePartners([...partners, nextPartner]);
+    }
+
+    resetPartnerForm();
+  };
+
+  const handleStartEditPartner = (partner: Partner) => {
+    setEditingPartnerId(partner.id);
+    setPartnerNameInput(partner.name);
+    setPartnerLogoInput(partner.logoUrl);
+    setPartnerUrlInput(partner.url);
+    setPartnerError('');
+  };
+
+  const handleDeletePartner = (id: string) => {
+    const remaining = partners
+      .filter((item) => item.id !== id)
+      .map((item, idx) => ({ ...item, order: idx }));
+    onUpdatePartners(remaining);
+    if (editingPartnerId === id) {
+      resetPartnerForm();
+    }
+  };
+
+  const handleMovePartner = (id: string, direction: 'up' | 'down') => {
+    onUpdatePartners(reorderPartners(partners, id, direction));
+  };
+
   return (
     <div
       role="dialog"
@@ -197,6 +333,7 @@ export function AdminModal({
                 onClick={() => {
                   setAuthenticated(false);
                   resetProjectForm();
+                  resetPartnerForm();
                 }}
                 className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-white/15 px-3 text-xs font-semibold text-[#D1D5DB] transition-colors hover:border-[#FF6B1A]/60 hover:text-white"
               >
@@ -264,7 +401,7 @@ export function AdminModal({
             <div
               role="tablist"
               aria-label="Seções do painel administrativo"
-              className="flex items-center gap-2 border-b border-white/10 bg-[#09090D] px-6 py-3"
+              className="flex flex-wrap items-center gap-2 border-b border-white/10 bg-[#09090D] px-6 py-3"
             >
               <button
                 type="button"
@@ -279,6 +416,21 @@ export function AdminModal({
               >
                 <FolderKanban className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Projetos ({projects.length})</span>
+              </button>
+
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === 'partners'}
+                onClick={() => setActiveTab('partners')}
+                className={`inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-lg px-4 text-xs font-semibold transition-colors ${
+                  activeTab === 'partners'
+                    ? 'bg-[#FF6B1A] text-[#08080A]'
+                    : 'text-[#C9CCD6] hover:bg-white/5 hover:text-white'
+                }`}
+              >
+                <Handshake className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Parceiros ({partners.length})</span>
               </button>
 
               <button
@@ -518,6 +670,238 @@ export function AdminModal({
                         </div>
                       ))}
                     </div>
+                  </div>
+                </div>
+              ) : activeTab === 'partners' ? (
+                /* Partners CRUD Tab */
+                <div className="space-y-8">
+                  <form
+                    onSubmit={handleSavePartner}
+                    className="rounded-xl border border-white/10 bg-[#121218] p-5"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <h3 className="font-display text-sm font-bold text-white">
+                        {editingPartnerId ? 'Editar Parceiro' : 'Adicionar Novo Parceiro'}
+                      </h3>
+                      {editingPartnerId && (
+                        <button
+                          type="button"
+                          onClick={resetPartnerForm}
+                          className="cursor-pointer text-xs font-medium text-[#FF8433] hover:underline"
+                        >
+                          Cancelar edição
+                        </button>
+                      )}
+                    </div>
+
+                    <div className="mt-4 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+                      <div>
+                        <label
+                          htmlFor="admin-partner-name"
+                          className="mb-1 block text-xs font-medium text-[#C9CCD6]"
+                        >
+                          Nome do Parceiro *
+                        </label>
+                        <input
+                          id="admin-partner-name"
+                          type="text"
+                          value={partnerNameInput}
+                          onChange={(e) => {
+                            setPartnerNameInput(e.target.value);
+                            setPartnerError('');
+                          }}
+                          placeholder="Ex: Studio Parceiro"
+                          className="min-h-10 w-full rounded-lg border border-white/15 bg-[#08080B] px-3 text-sm text-white placeholder:text-white/35 focus:border-[#FF6B1A] focus:outline-none"
+                        />
+                      </div>
+
+                      <div>
+                        <label
+                          htmlFor="admin-partner-url"
+                          className="mb-1 block text-xs font-medium text-[#C9CCD6]"
+                        >
+                          Link de Destino (URL) *
+                        </label>
+                        <input
+                          id="admin-partner-url"
+                          type="url"
+                          value={partnerUrlInput}
+                          onChange={(e) => {
+                            setPartnerUrlInput(e.target.value);
+                            setPartnerError('');
+                          }}
+                          placeholder="https://parceiro.com.br"
+                          className="min-h-10 w-full rounded-lg border border-white/15 bg-[#08080B] px-3 text-sm text-white placeholder:text-white/35 focus:border-[#FF6B1A] focus:outline-none"
+                        />
+                      </div>
+
+                      <div className="sm:col-span-2">
+                        <label
+                          htmlFor="admin-partner-logo"
+                          className="mb-1 block text-xs font-medium text-[#C9CCD6]"
+                        >
+                          Logo do Parceiro (URL da imagem ou envie um arquivo) *
+                        </label>
+                        <div className="flex flex-col gap-2 sm:flex-row">
+                          <input
+                            id="admin-partner-logo"
+                            type="text"
+                            value={partnerLogoInput}
+                            onChange={(e) => {
+                              setPartnerLogoInput(e.target.value);
+                              setPartnerError('');
+                            }}
+                            placeholder="https://.../logo.png"
+                            className="min-h-10 flex-1 rounded-lg border border-white/15 bg-[#08080B] px-3 text-sm text-white placeholder:text-white/35 focus:border-[#FF6B1A] focus:outline-none"
+                          />
+
+                          <label
+                            htmlFor="admin-partner-file"
+                            className="inline-flex min-h-10 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg border border-white/15 bg-[#08080B] px-3.5 text-xs font-semibold text-[#E5E7EB] transition-colors hover:border-[#FF6B1A] hover:text-[#FF8433]"
+                          >
+                            <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>Enviar arquivo</span>
+                            <input
+                              id="admin-partner-file"
+                              type="file"
+                              accept="image/*"
+                              onChange={handlePartnerLogoFile}
+                              className="sr-only"
+                            />
+                          </label>
+                        </div>
+                      </div>
+                    </div>
+
+                    {partnerLogoInput.trim() && (
+                      <div className="mt-3.5 flex items-center gap-3 rounded-lg border border-white/10 bg-white px-4 py-2.5">
+                        <span className="text-[11px] font-semibold text-[#525760]">
+                          Prévia da logo:
+                        </span>
+                        <img
+                          src={partnerLogoInput.trim()}
+                          alt="Prévia da logo do parceiro"
+                          className="h-9 max-w-[160px] object-contain"
+                        />
+                      </div>
+                    )}
+
+                    {partnerError && (
+                      <p role="alert" className="mt-3 text-xs font-medium text-[#FF8A47]">
+                        {partnerError}
+                      </p>
+                    )}
+
+                    <div className="mt-4">
+                      <button
+                        type="submit"
+                        className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg bg-[#FF6B1A] px-4 text-xs font-bold text-[#08080A] transition-colors hover:bg-[#FF7F33]"
+                      >
+                        <Plus className="h-4 w-4" aria-hidden="true" />
+                        <span>
+                          {editingPartnerId ? 'Salvar Alterações' : 'Adicionar Parceiro'}
+                        </span>
+                      </button>
+                    </div>
+                  </form>
+
+                  {/* Registered Partners List */}
+                  <div>
+                    <h3 className="mb-3 font-display text-sm font-bold text-white">
+                      Parceiros Cadastrados ({partners.length})
+                    </h3>
+
+                    {partners.length === 0 ? (
+                      <div className="rounded-xl border border-white/10 bg-[#121218] p-8 text-center">
+                        <p className="font-display text-sm font-bold text-white">
+                          Nenhum parceiro cadastrado ainda
+                        </p>
+                        <p className="mt-1 text-xs text-[#9EA3B0]">
+                          Adicione a logo e o link acima para exibir na faixa horizontal de parceiros.
+                        </p>
+                      </div>
+                    ) : (
+                      <div className="divide-y divide-white/8 overflow-hidden rounded-xl border border-white/10 bg-[#101016]">
+                        {partners.map((partner, index) => (
+                          <div
+                            key={partner.id}
+                            data-testid="admin-partner-item"
+                            className="flex flex-col justify-between gap-3 px-4 py-3 sm:flex-row sm:items-center"
+                          >
+                            <div className="flex min-w-0 items-center gap-3">
+                              <span className="w-6 shrink-0 font-mono text-xs tabular-nums text-[#FF6B1A]">
+                                {String(index + 1).padStart(2, '0')}
+                              </span>
+                              <div className="flex h-10 w-20 shrink-0 items-center justify-center rounded-lg bg-white px-2 py-1">
+                                <img
+                                  src={partner.logoUrl}
+                                  alt={partner.name}
+                                  className="max-h-7 max-w-full object-contain"
+                                />
+                              </div>
+                              <div className="min-w-0">
+                                <p className="truncate text-sm font-semibold text-white">
+                                  {partner.name}
+                                </p>
+                                <p className="truncate text-xs text-[#9EA3B0]">
+                                  {extractHostname(partner.url)}
+                                </p>
+                              </div>
+                            </div>
+
+                            <div className="flex shrink-0 items-center gap-1.5">
+                              <button
+                                type="button"
+                                disabled={index === 0}
+                                onClick={() => handleMovePartner(partner.id, 'up')}
+                                aria-label={`Mover parceiro ${partner.name} para cima`}
+                                className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-white/12 text-[#C9CCD6] transition-colors hover:border-[#FF6B1A] hover:text-[#FF6B1A] disabled:cursor-not-allowed disabled:opacity-30"
+                              >
+                                <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
+                              </button>
+
+                              <button
+                                type="button"
+                                disabled={index === partners.length - 1}
+                                onClick={() => handleMovePartner(partner.id, 'down')}
+                                aria-label={`Mover parceiro ${partner.name} para baixo`}
+                                className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-white/12 text-[#C9CCD6] transition-colors hover:border-[#FF6B1A] hover:text-[#FF6B1A] disabled:cursor-not-allowed disabled:opacity-30"
+                              >
+                                <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
+                              </button>
+
+                              <a
+                                href={partner.url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                aria-label={`Abrir site de ${partner.name}`}
+                                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/12 text-[#C9CCD6] transition-colors hover:border-[#FF6B1A] hover:text-[#FF6B1A]"
+                              >
+                                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                              </a>
+
+                              <button
+                                type="button"
+                                onClick={() => handleStartEditPartner(partner)}
+                                aria-label={`Editar parceiro ${partner.name}`}
+                                className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-white/12 text-[#C9CCD6] transition-colors hover:border-[#FF6B1A] hover:text-[#FF6B1A]"
+                              >
+                                <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                              </button>
+
+                              <button
+                                type="button"
+                                onClick={() => handleDeletePartner(partner.id)}
+                                aria-label={`Excluir parceiro ${partner.name}`}
+                                className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-white/12 text-[#C9CCD6] transition-colors hover:border-red-400 hover:text-red-400"
+                              >
+                                <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                              </button>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 </div>
               ) : (

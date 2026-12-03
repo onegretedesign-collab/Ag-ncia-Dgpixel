@@ -64,6 +64,16 @@
   will-change: transform;
 }
 
+/* Hide native scrollbar on horizontally auto-scrolling strips */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-shimmer {
     animation: none !important;

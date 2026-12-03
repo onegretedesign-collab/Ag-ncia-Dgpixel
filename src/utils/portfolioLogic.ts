@@ -2,6 +2,9 @@ import type {
   LeadFormInput,
   LeadSubmission,
   LeadValidationResult,
+  Partner,
+  PartnerFormInput,
+  PartnerValidationResult,
   PortfolioProject,
 } from '../types/portfolio';
 
@@ -36,6 +39,33 @@ export function isValidHttpUrl(raw: string): boolean {
   } catch {
     return false;
   }
+}
+
+export function isValidImageSource(raw: string): boolean {
+  const trimmed = raw.trim();
+  if (!trimmed) return false;
+  if (trimmed.startsWith('data:image/')) return true;
+  if (trimmed.startsWith('/')) return true;
+  return isValidHttpUrl(trimmed);
+}
+
+export function validatePartnerInput(input: PartnerFormInput): PartnerValidationResult {
+  if (input.name.trim().length < 2) {
+    return { valid: false, error: 'Informe o nome do parceiro.' };
+  }
+  if (!isValidImageSource(input.logoUrl)) {
+    return {
+      valid: false,
+      error: 'Informe a URL da logo ou envie uma imagem do seu dispositivo.',
+    };
+  }
+  if (!isValidHttpUrl(input.url)) {
+    return {
+      valid: false,
+      error: 'Informe um link de destino válido (ex: https://parceiro.com.br).',
+    };
+  }
+  return { valid: true, error: '' };
 }
 
 export function extractHostname(url: string): string {
@@ -92,7 +122,23 @@ export function reorderProjects(
   id: string,
   direction: 'up' | 'down'
 ): PortfolioProject[] {
-  const sorted = [...projects].sort((a, b) => a.order - b.order);
+  return reorderOrderedItems(projects, id, direction);
+}
+
+export function reorderPartners(
+  partners: Partner[],
+  id: string,
+  direction: 'up' | 'down'
+): Partner[] {
+  return reorderOrderedItems(partners, id, direction);
+}
+
+function reorderOrderedItems<T extends { id: string; order: number }>(
+  items: T[],
+  id: string,
+  direction: 'up' | 'down'
+): T[] {
+  const sorted = [...items].sort((a, b) => a.order - b.order);
   const idx = sorted.findIndex((p) => p.id === id);
   if (idx === -1) return sorted;
 

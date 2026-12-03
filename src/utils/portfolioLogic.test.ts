@@ -8,9 +8,12 @@ import {
   formatBrazilianPhone,
   getUniqueCategories,
   isValidHttpUrl,
+  isValidImageSource,
   normalizeProjectUrl,
+  reorderPartners,
   reorderProjects,
   validateLeadForm,
+  validatePartnerInput,
 } from './portfolioLogic';
 import { AGENCY_CONTACT, DEFAULT_AGENCY_WHATSAPP, SEED_PROJECTS } from '../data/seedProjects';
 
@@ -115,4 +118,42 @@ test('WhatsApp URL builders encode agency and client details accurately', () => 
   assert.equal(AGENCY_CONTACT.phoneDisplay, '(64) 98453-0700');
   const direct = buildDirectWhatsAppUrl(DEFAULT_AGENCY_WHATSAPP);
   assert.ok(direct.startsWith('https://wa.me/5564984530700?text='));
+});
+
+test('partner validation and reordering handle URLs, uploaded images, and order swaps', () => {
+  assert.equal(isValidImageSource('https://exemplo.com/logo.png'), true);
+  assert.equal(isValidImageSource('/assets/logo-dgpixel-light.png'), true);
+  assert.equal(isValidImageSource('data:image/png;base64,iVBORw0KGgo='), true);
+  assert.equal(isValidImageSource('invalido'), false);
+
+  assert.equal(
+    validatePartnerInput({ name: 'A', logoUrl: '/a.png', url: 'https://a.com' }).valid,
+    false
+  );
+  assert.equal(
+    validatePartnerInput({ name: 'Marca X', logoUrl: '', url: 'https://a.com' }).valid,
+    false
+  );
+  assert.equal(
+    validatePartnerInput({ name: 'Marca X', logoUrl: '/a.png', url: 'not-a-url' }).valid,
+    false
+  );
+  assert.equal(
+    validatePartnerInput({
+      name: 'Marca X',
+      logoUrl: 'data:image/png;base64,abc',
+      url: 'marcax.com.br',
+    }).valid,
+    true
+  );
+
+  const sample = [
+    { id: 'p1', name: 'Um', logoUrl: '/1.png', url: 'https://1.com', order: 0 },
+    { id: 'p2', name: 'Dois', logoUrl: '/2.png', url: 'https://2.com', order: 1 },
+  ];
+  const moved = reorderPartners(sample, 'p2', 'up');
+  assert.equal(moved[0].id, 'p2');
+  assert.equal(moved[0].order, 0);
+  assert.equal(moved[1].id, 'p1');
+  assert.equal(moved[1].order, 1);
 });

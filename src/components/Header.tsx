@@ -9,6 +9,7 @@ const NAV_ITEMS = [
   { label: 'Início', href: '#inicio' },
   { label: 'Portfólio', href: '#portfolio' },
   { label: 'Serviços', href: '#servicos' },
+  { label: 'Parceiros', href: '#parceiros' },
   { label: 'Solicitar Orçamento', href: '#orcamento' },
 ];
 

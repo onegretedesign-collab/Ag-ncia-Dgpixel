@@ -1,8 +1,9 @@
 import { SEED_PROJECTS } from '../data/seedProjects';
-import type { LeadSubmission, PortfolioProject } from '../types/portfolio';
+import type { LeadSubmission, Partner, PortfolioProject } from '../types/portfolio';
 
 const PROJECTS_KEY = 'dgpixel_portfolio_projects_v4';
 const LEADS_KEY = 'dgpixel_portfolio_leads_v1';
+const PARTNERS_KEY = 'dgpixel_portfolio_partners_v1';
 
 export function loadProjects(): PortfolioProject[] {
   try {
@@ -48,6 +49,29 @@ export function loadLeads(): LeadSubmission[] {
 export function saveLeads(leads: LeadSubmission[]): void {
   try {
     window.localStorage.setItem(LEADS_KEY, JSON.stringify(leads));
+  } catch {
+    // Ignore storage quota issues gracefully
+  }
+}
+
+export function loadPartners(): Partner[] {
+  try {
+    const raw = window.localStorage.getItem(PARTNERS_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as Partner[];
+    if (!Array.isArray(parsed)) return [];
+    return [...parsed].sort((a, b) => a.order - b.order);
+  } catch {
+    return [];
+  }
+}
+
+export function savePartners(partners: Partner[]): void {
+  try {
+    const ordered = [...partners]
+      .sort((a, b) => a.order - b.order)
+      .map((item, index) => ({ ...item, order: index }));
+    window.localStorage.setItem(PARTNERS_KEY, JSON.stringify(ordered));
   } catch {
     // Ignore storage quota issues gracefully
   }

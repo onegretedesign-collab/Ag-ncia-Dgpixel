@@ -9,6 +9,25 @@ export interface PortfolioProject {
   order: number;
 }
 
+export interface Partner {
+  id: string;
+  name: string;
+  logoUrl: string;
+  url: string;
+  order: number;
+}
+
+export interface PartnerFormInput {
+  name: string;
+  logoUrl: string;
+  url: string;
+}
+
+export interface PartnerValidationResult {
+  valid: boolean;
+  error: string;
+}
+
 export interface LeadSubmission {
   id: string;
   name: string;

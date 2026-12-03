@@ -4,20 +4,24 @@ import { Footer } from './components/Footer';
 import { Header } from './components/Header';
 import { HeroSection } from './components/HeroSection';
 import { LeadCaptureSection } from './components/LeadCaptureSection';
+import { PartnersSection } from './components/PartnersSection';
 import { PortfolioSection } from './components/PortfolioSection';
 import { ServicesSection } from './components/ServicesSection';
 import { DEFAULT_AGENCY_WHATSAPP } from './data/seedProjects';
-import type { LeadSubmission, PortfolioProject } from './types/portfolio';
+import type { LeadSubmission, Partner, PortfolioProject } from './types/portfolio';
 import {
   loadLeads,
+  loadPartners,
   loadProjects,
   resetProjectsToSeed,
   saveLeads,
+  savePartners,
   saveProjects,
 } from './utils/storage';
 
 export default function App() {
   const [projects, setProjects] = useState<PortfolioProject[]>(() => loadProjects());
+  const [partners, setPartners] = useState<Partner[]>(() => loadPartners());
   const [leads, setLeads] = useState<LeadSubmission[]>(() => loadLeads());
   const [adminOpen, setAdminOpen] = useState(false);
 
@@ -30,6 +34,12 @@ export default function App() {
   const handleResetProjects = () => {
     const restored = resetProjectsToSeed();
     setProjects(restored);
+  };
+
+  const handleUpdatePartners = (next: Partner[]) => {
+    const ordered = [...next].map((item, idx) => ({ ...item, order: idx }));
+    setPartners(ordered);
+    savePartners(ordered);
   };
 
   const handleAddLead = (lead: LeadSubmission) => {
@@ -56,6 +66,7 @@ export default function App() {
         <HeroSection projects={projects} />
         <ServicesSection />
         <PortfolioSection projects={projects} />
+        <PartnersSection partners={partners} />
         <LeadCaptureSection
           agencyWhatsApp={DEFAULT_AGENCY_WHATSAPP}
           onAddLead={handleAddLead}
@@ -68,9 +79,11 @@ export default function App() {
         isOpen={adminOpen}
         onClose={() => setAdminOpen(false)}
         projects={projects}
+        partners={partners}
         leads={leads}
         onUpdateProjects={handleUpdateProjects}
         onResetProjects={handleResetProjects}
+        onUpdatePartners={handleUpdatePartners}
         onDeleteLead={handleDeleteLead}
       />
     </div>
