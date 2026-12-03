@@ -81,12 +81,12 @@
     transform: translate3d(0, 0px, 0);
   }
   50% {
-    transform: translate3d(0, -14px, 0);
+    transform: translate3d(0, -12.5px, 0);
   }
 }
 
 .animate-hero-float {
-  animation: heroFloat 6.5s ease-in-out infinite;
+  animation: heroFloat 7.2s ease-in-out infinite;
   will-change: transform;
 }
 
@@ -103,7 +103,7 @@
 .animate-hero-ring-spin {
   transform-box: view-box;
   transform-origin: 1380px 564px;
-  animation: heroRingSpin 26s linear infinite;
+  animation: heroRingSpin 29s linear infinite;
   will-change: transform;
 }
 

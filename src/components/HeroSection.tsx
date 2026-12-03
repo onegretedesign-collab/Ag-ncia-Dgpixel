@@ -16,7 +16,7 @@ export function HeroSection({ projects }: HeroSectionProps) {
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 overflow-hidden bg-[#000000]"
       >
-        <div className="mx-auto flex h-full w-full max-w-[1560px] items-center justify-end">
+        <div className="mx-auto flex h-full w-full max-w-[1560px] origin-right -translate-y-[5%] scale-90 items-center justify-end">
           <div className="animate-hero-float relative h-full w-full">
             {/* Synchronized SVG sharing exact 1920x1080 coordinate space for both the portrait and the rotating ring */}
             <svg
@@ -36,6 +36,15 @@ export function HeroSection({ projects }: HeroSectionProps) {
                   id="hero-ring-text-path"
                   d="M 1380,564 m -371,0 a 371,371 0 1,1 742,0 a 371,371 0 1,1 -742,0"
                 />
+                {/* Smooth bottom fade so lifting the portrait blends seamlessly into the pure black backdrop */}
+                <linearGradient id="hero-portrait-bottom-fade" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="white" />
+                  <stop offset="88%" stopColor="white" />
+                  <stop offset="100%" stopColor="black" />
+                </linearGradient>
+                <mask id="hero-portrait-fade-mask">
+                  <rect x="0" y="0" width="1920" height="1080" fill="url(#hero-portrait-bottom-fade)" />
+                </mask>
                 {/* Mask that hides the top arc of the rotating ring behind the head & sunglasses */}
                 <mask id="hero-head-occlusion-mask">
                   <rect x="0" y="0" width="1920" height="1080" fill="white" />
@@ -53,6 +62,7 @@ export function HeroSection({ projects }: HeroSectionProps) {
                 width="1920"
                 height="1080"
                 preserveAspectRatio="none"
+                mask="url(#hero-portrait-fade-mask)"
                 data-testid="hero-static-banner"
               />
 
