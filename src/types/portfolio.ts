@@ -14,6 +14,7 @@ export interface Partner {
   name: string;
   logoUrl: string;
   url: string;
+  size?: 'default' | 'lg';
   order: number;
 }
 

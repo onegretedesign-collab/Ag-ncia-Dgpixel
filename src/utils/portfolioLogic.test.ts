@@ -15,7 +15,12 @@ import {
   validateLeadForm,
   validatePartnerInput,
 } from './portfolioLogic';
-import { AGENCY_CONTACT, DEFAULT_AGENCY_WHATSAPP, SEED_PROJECTS } from '../data/seedProjects';
+import {
+  AGENCY_CONTACT,
+  DEFAULT_AGENCY_WHATSAPP,
+  SEED_PARTNERS,
+  SEED_PROJECTS,
+} from '../data/seedProjects';
 
 test('formatBrazilianPhone masks 10 and 11 digit numbers cleanly', () => {
   assert.equal(formatBrazilianPhone(''), '');
@@ -156,4 +161,10 @@ test('partner validation and reordering handle URLs, uploaded images, and order 
   assert.equal(moved[0].order, 0);
   assert.equal(moved[1].id, 'p1');
   assert.equal(moved[1].order, 1);
+
+  assert.equal(SEED_PARTNERS.length, 3);
+  for (const partner of SEED_PARTNERS) {
+    assert.equal(isValidHttpUrl(partner.url), true);
+    assert.ok(partner.logoUrl.startsWith('/assets/partners/'));
+  }
 });

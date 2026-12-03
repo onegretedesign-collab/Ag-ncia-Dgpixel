@@ -1,4 +1,4 @@
-import type { PortfolioProject } from '../types/portfolio';
+import type { Partner, PortfolioProject } from '../types/portfolio';
 
 export const DEFAULT_AGENCY_WHATSAPP = '5564984530700';
 
@@ -177,5 +177,30 @@ export const SEED_PROJECTS: PortfolioProject[] = [
     coverImage: '/assets/portfolio/agencia-gratia-plena.jpg',
     preferCover: true,
     order: 14,
+  },
+];
+
+export const SEED_PARTNERS: Partner[] = [
+  {
+    id: 'partner-aemq',
+    name: 'Auto Elétrica e Mecânica Quirinópolis',
+    logoUrl: '/assets/partners/aemq.png',
+    url: 'https://autoeletricaquirinopolis.ai.studio/',
+    size: 'lg',
+    order: 0,
+  },
+  {
+    id: 'partner-assistec',
+    name: 'Assistec Quirinópolis',
+    logoUrl: '/assets/partners/assistec.png',
+    url: 'https://assistecquirinopolis.ai.studio/',
+    order: 1,
+  },
+  {
+    id: 'partner-tecmais',
+    name: 'Tecmais Cursos Técnicos',
+    logoUrl: '/assets/partners/tecmais.png',
+    url: 'https://tecmais.com.br/',
+    order: 2,
   },
 ];

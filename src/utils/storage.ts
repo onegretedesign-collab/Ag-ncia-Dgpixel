@@ -1,9 +1,9 @@
-import { SEED_PROJECTS } from '../data/seedProjects';
+import { SEED_PARTNERS, SEED_PROJECTS } from '../data/seedProjects';
 import type { LeadSubmission, Partner, PortfolioProject } from '../types/portfolio';
 
 const PROJECTS_KEY = 'dgpixel_portfolio_projects_v4';
 const LEADS_KEY = 'dgpixel_portfolio_leads_v1';
-const PARTNERS_KEY = 'dgpixel_portfolio_partners_v1';
+const PARTNERS_KEY = 'dgpixel_portfolio_partners_v3';
 
 export function loadProjects(): PortfolioProject[] {
   try {
@@ -57,12 +57,12 @@ export function saveLeads(leads: LeadSubmission[]): void {
 export function loadPartners(): Partner[] {
   try {
     const raw = window.localStorage.getItem(PARTNERS_KEY);
-    if (!raw) return [];
+    if (raw === null) return SEED_PARTNERS;
     const parsed = JSON.parse(raw) as Partner[];
-    if (!Array.isArray(parsed)) return [];
+    if (!Array.isArray(parsed)) return SEED_PARTNERS;
     return [...parsed].sort((a, b) => a.order - b.order);
   } catch {
-    return [];
+    return SEED_PARTNERS;
   }
 }
 

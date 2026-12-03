@@ -209,8 +209,8 @@ export function AdminModal({
 
       const img = new Image();
       img.onload = () => {
-        const maxW = 420;
-        const maxH = 160;
+        const maxW = 560;
+        const maxH = 220;
         const scale = Math.min(1, maxW / img.width, maxH / img.height);
         const w = Math.max(1, Math.round(img.width * scale));
         const h = Math.max(1, Math.round(img.height * scale));
