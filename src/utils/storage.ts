@@ -1,7 +1,7 @@
 import { SEED_PARTNERS, SEED_PROJECTS } from '../data/seedProjects';
 import type { LeadSubmission, Partner, PortfolioProject } from '../types/portfolio';
 
-const PROJECTS_KEY = 'dgpixel_portfolio_projects_v4';
+const PROJECTS_KEY = 'dgpixel_portfolio_projects_v5';
 const LEADS_KEY = 'dgpixel_portfolio_leads_v1';
 const PARTNERS_KEY = 'dgpixel_portfolio_partners_v3';
 

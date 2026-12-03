@@ -152,22 +152,13 @@ export const SEED_PROJECTS: PortfolioProject[] = [
     order: 11,
   },
   {
-    id: 'proj-fisioterapy-protocolos',
-    name: 'Fisioterapy Protocolos',
-    url: 'https://fisioterapyprotocolos.ai.studio/',
-    category: 'Aplicativo & Web App',
-    coverImage: '/assets/portfolio/fisioterapy-protocolos.jpg',
-    preferCover: true,
-    order: 12,
-  },
-  {
     id: 'proj-auto-eletrica-quirinopolis',
     name: 'Auto Elétrica e Mecânica Quirinópolis',
     url: 'https://autoeletricaquirinopolis.ai.studio/',
     category: 'Serviços & Assistência',
     coverImage: '/assets/portfolio/auto-eletrica-quirinopolis.jpg',
     preferCover: true,
-    order: 13,
+    order: 12,
   },
   {
     id: 'proj-agencia-gratia-plena',
@@ -176,7 +167,7 @@ export const SEED_PROJECTS: PortfolioProject[] = [
     category: 'Site Institucional',
     coverImage: '/assets/portfolio/agencia-gratia-plena.jpg',
     preferCover: true,
-    order: 14,
+    order: 13,
   },
 ];
 

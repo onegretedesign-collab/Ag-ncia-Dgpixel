@@ -217,7 +217,7 @@ export function PortfolioSection({ projects }: PortfolioSectionProps) {
         ) : (
           <div
             data-testid="portfolio-grid"
-            className="mt-10 grid grid-cols-1 gap-7 md:grid-cols-2 xl:grid-cols-3"
+            className="mx-auto mt-9 grid max-w-[1160px] grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3"
           >
             {filteredProjects.map((project) => {
               const hostname = extractHostname(project.url);
@@ -226,7 +226,7 @@ export function PortfolioSection({ projects }: PortfolioSectionProps) {
                 <article
                   key={project.id}
                   data-testid="portfolio-card"
-                  className="group flex flex-col rounded-2xl border border-black/10 bg-white/70 p-4 shadow-[0_18px_40px_-24px_rgba(11,11,14,0.18)] backdrop-blur-xl transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1 hover:border-[#FF6B1A]/50 hover:bg-white/90 hover:shadow-[0_24px_48px_-22px_rgba(11,11,14,0.24)]"
+                  className="group flex flex-col rounded-2xl border border-black/10 bg-white/70 p-3.5 shadow-[0_18px_40px_-24px_rgba(11,11,14,0.18)] backdrop-blur-xl transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1 hover:border-[#FF6B1A]/50 hover:bg-white/90 hover:shadow-[0_24px_48px_-22px_rgba(11,11,14,0.24)]"
                 >
                   {/* Static Homepage Preview Image (No desktop monitor bezel or stand) */}
                   <StaticSiteThumbnail
@@ -235,9 +235,9 @@ export function PortfolioSection({ projects }: PortfolioSectionProps) {
                   />
 
                   {/* Project Info & Direct Actions */}
-                  <div className="mt-4 flex flex-1 flex-col justify-between gap-4 pt-1">
+                  <div className="mt-3.5 flex flex-1 flex-col justify-between gap-3.5 pt-0.5">
                     <div>
-                      <h3 className="font-display text-lg font-bold tracking-tight text-[#0B0B0E]">
+                      <h3 className="font-display text-[17px] font-bold tracking-tight text-[#0B0B0E]">
                         {project.name}
                       </h3>
                       <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-[#525760]">
@@ -252,7 +252,7 @@ export function PortfolioSection({ projects }: PortfolioSectionProps) {
                         href={project.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex min-h-10 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-[#0B0B0E] px-4 py-2 text-xs font-bold text-white transition-all duration-200 hover:bg-[#FF6B1A] hover:text-[#08080A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF6B1A]"
+                        className="inline-flex min-h-9 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-[#0B0B0E] px-3.5 py-2 text-xs font-bold text-white transition-all duration-200 hover:bg-[#FF6B1A] hover:text-[#08080A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF6B1A]"
                       >
                         <span>Acessar Site na Íntegra</span>
                         <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
@@ -262,7 +262,7 @@ export function PortfolioSection({ projects }: PortfolioSectionProps) {
                         type="button"
                         onClick={() => setExpandedProject(project)}
                         aria-label={`Abrir prévia interativa de ${project.name}`}
-                        className="inline-flex min-h-10 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-black/12 bg-white/85 px-3.5 text-xs font-semibold text-[#0B0B0E] transition-colors duration-200 hover:border-[#FF6B1A] hover:text-[#D44700]"
+                        className="inline-flex min-h-9 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-black/12 bg-white/85 px-3 text-xs font-semibold text-[#0B0B0E] transition-colors duration-200 hover:border-[#FF6B1A] hover:text-[#D44700]"
                       >
                         Ampliar
                       </button>
@@ -285,7 +285,7 @@ export function PortfolioSection({ projects }: PortfolioSectionProps) {
           onClick={() => setExpandedProject(null)}
         >
           <div
-            className="flex h-[88vh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl border border-white/20 bg-[#0D0D12]/90 shadow-[0_32px_80px_rgba(0,0,0,0.65)] backdrop-blur-2xl"
+            className="flex h-[83vh] w-full max-w-[1094px] flex-col overflow-hidden rounded-2xl border border-white/20 bg-[#0D0D12]/90 shadow-[0_32px_80px_rgba(0,0,0,0.65)] backdrop-blur-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Modal Top Bar */}

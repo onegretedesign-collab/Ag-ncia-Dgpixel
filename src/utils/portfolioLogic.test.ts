@@ -81,8 +81,12 @@ test('reorderProjects swaps adjacent elements safely and updates order indices',
   assert.equal(unchanged[0].id, sample[0].id);
 });
 
-test('seed data contains all 15 active projects with valid URLs, static covers, and unique categories', () => {
-  assert.equal(SEED_PROJECTS.length, 15);
+test('seed data contains all 14 active projects with valid URLs, static covers, and unique categories', () => {
+  assert.equal(SEED_PROJECTS.length, 14);
+  assert.equal(
+    SEED_PROJECTS.some((proj) => proj.id === 'proj-fisioterapy-protocolos'),
+    false
+  );
   for (const proj of SEED_PROJECTS) {
     assert.equal(isValidHttpUrl(proj.url), true, `Invalid URL for ${proj.name}: ${proj.url}`);
     assert.ok(proj.coverImage?.startsWith('/assets/portfolio/'), `Missing static cover for ${proj.name}`);
