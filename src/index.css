@@ -74,6 +74,39 @@
   display: none;
 }
 
+/* Slow levitating float for the hero portrait + ring assembly */
+@keyframes heroFloat {
+  0%,
+  100% {
+    transform: translate3d(0, 0px, 0);
+  }
+  50% {
+    transform: translate3d(0, -14px, 0);
+  }
+}
+
+.animate-hero-float {
+  animation: heroFloat 6.5s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* Continuous 360-degree rotation for the "WEB DESIGNER" circle around (1380, 564) in the 1920x1080 SVG viewBox */
+@keyframes heroRingSpin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-hero-ring-spin {
+  transform-box: view-box;
+  transform-origin: 1380px 564px;
+  animation: heroRingSpin 26s linear infinite;
+  will-change: transform;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-shimmer {
     animation: none !important;

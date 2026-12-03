@@ -1,98 +1,111 @@
-import { useEffect, useState } from 'react';
-import { ArrowRight, ChevronLeft, ChevronRight, ExternalLink } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import type { PortfolioProject } from '../types/portfolio';
-import { extractHostname } from '../utils/portfolioLogic';
 
 interface HeroSectionProps {
   projects: PortfolioProject[];
 }
 
 export function HeroSection({ projects }: HeroSectionProps) {
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [isPaused, setIsPaused] = useState(false);
-  const [failedIds, setFailedIds] = useState<Record<string, boolean>>({});
-
-  const safeLength = projects.length;
-  const currentIndex = safeLength > 0 ? activeIndex % safeLength : 0;
-  const activeProject = projects[currentIndex] ?? null;
-
-  // Automatic 5-second background slideshow cycle (pure crossfade, zero zoom)
-  useEffect(() => {
-    if (safeLength <= 1 || isPaused) return;
-    const timer = window.setInterval(() => {
-      setActiveIndex((prev) => (prev + 1) % safeLength);
-    }, 5000);
-    return () => window.clearInterval(timer);
-  }, [safeLength, isPaused]);
-
-  const handlePrev = () => {
-    if (safeLength <= 1) return;
-    setActiveIndex((prev) => (prev - 1 + safeLength) % safeLength);
-  };
-
-  const handleNext = () => {
-    if (safeLength <= 1) return;
-    setActiveIndex((prev) => (prev + 1) % safeLength);
-  };
-
-  const prevIndex = safeLength > 0 ? (currentIndex - 1 + safeLength) % safeLength : 0;
-  const nextIndex = safeLength > 0 ? (currentIndex + 1) % safeLength : 0;
-
   return (
     <section
       id="inicio"
-      onMouseEnter={() => setIsPaused(true)}
-      onMouseLeave={() => setIsPaused(false)}
-      className="relative overflow-hidden bg-[#050507] pt-16 pb-28 text-white sm:pt-24 sm:pb-32 lg:pt-28 lg:pb-36"
+      className="relative overflow-hidden bg-[#000000] pt-16 pb-28 text-white sm:pt-24 sm:pb-36 lg:pt-28 lg:pb-40"
     >
-      {/* Full-bleed static homepage slideshow in the dark background (NO zoom / NO scale) */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-        {projects.map((proj, index) => {
-          const isActive = index === currentIndex;
-          const shouldRender = isActive || index === prevIndex || index === nextIndex;
-          if (!shouldRender || !proj.coverImage || failedIds[proj.id]) return null;
+      {/* Animated Floating Hero Portrait + Rotating "WEB DESIGNER" Ring */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 overflow-hidden bg-[#000000]"
+      >
+        <div className="mx-auto flex h-full w-full max-w-[1560px] items-center justify-end">
+          <div className="animate-hero-float relative h-full w-full">
+            {/* Synchronized SVG sharing exact 1920x1080 coordinate space for both the portrait and the rotating ring */}
+            <svg
+              viewBox="0 0 1920 1080"
+              preserveAspectRatio="xMaxYMax meet"
+              data-testid="hero-rotating-ring"
+              className="h-full w-full opacity-45 sm:opacity-65 md:opacity-90 lg:opacity-100"
+            >
+              <defs>
+                {/* Circle path centered on the portrait ring (cx=1380, cy=564, r=381) */}
+                <path
+                  id="hero-ring-band"
+                  d="M 1380,564 m -381,0 a 381,381 0 1,1 762,0 a 381,381 0 1,1 -762,0"
+                />
+                {/* Text baseline centered inside the 61px ring band */}
+                <path
+                  id="hero-ring-text-path"
+                  d="M 1380,564 m -371,0 a 371,371 0 1,1 742,0 a 371,371 0 1,1 -742,0"
+                />
+                {/* Mask that hides the top arc of the rotating ring behind the head & sunglasses */}
+                <mask id="hero-head-occlusion-mask">
+                  <rect x="0" y="0" width="1920" height="1080" fill="white" />
+                  <path
+                    d="M 1134,402 L 1137,325 C 1150,150 1245,82 1365,82 C 1485,82 1545,155 1561,260 L 1573,305 L 1625,332 L 1632,354 L 1380,460 Z"
+                    fill="black"
+                  />
+                </mask>
+              </defs>
 
-          return (
-            <img
-              key={proj.id}
-              src={proj.coverImage}
-              alt=""
-              loading="eager"
-              decoding="async"
-              referrerPolicy="no-referrer"
-              onError={() =>
-                setFailedIds((prev) => ({ ...prev, [proj.id]: true }))
-              }
-              className={`absolute inset-0 h-full w-full object-cover object-top transition-opacity duration-1000 ease-in-out ${
-                isActive ? 'opacity-45' : 'opacity-0'
-              }`}
-            />
-          );
-        })}
+              <image
+                href="/assets/hero-portrait.png"
+                x="0"
+                y="0"
+                width="1920"
+                height="1080"
+                preserveAspectRatio="none"
+                data-testid="hero-static-banner"
+              />
 
-        {/* Directional Black Piano scrim: strong legibility on the left, subtle clarity on the right */}
-        <div className="absolute inset-0 bg-gradient-to-r from-[#050507]/95 via-[#07070B]/78 to-[#07070B]/48" />
+              <g mask="url(#hero-head-occlusion-mask)">
+                <g className="animate-hero-ring-spin">
+                  <use
+                    href="#hero-ring-band"
+                    fill="none"
+                    stroke="#E85C1F"
+                    strokeWidth="61"
+                  />
+                  <text
+                    fill="#FFFFFF"
+                    fontSize="33"
+                    fontWeight="700"
+                    letterSpacing="1.6px"
+                    className="font-display"
+                  >
+                    <textPath
+                      href="#hero-ring-text-path"
+                      startOffset="0%"
+                      textLength="2331"
+                      lengthAdjust="spacing"
+                    >
+                      WEB DESIGNER &#8211; WEB DESIGNER &#8211; WEB DESIGNER &#8211; WEB DESIGNER &#8211; WEB DESIGNER &#8211; WEB DESIGNER &#8211;&#160;
+                    </textPath>
+                  </text>
+                </g>
+              </g>
+            </svg>
+          </div>
+        </div>
 
-        {/* Vertical top/bottom vignette for seamless header & curved wave integration */}
-        <div className="absolute inset-0 bg-gradient-to-b from-[#050507]/70 via-transparent to-[#050507]/90" />
+        {/* Left-to-right readability gradient: protects text on smaller screens while leaving the right portrait 100% crisp */}
+        <div className="absolute inset-0 bg-gradient-to-r from-[#000000] via-[#000000]/80 to-transparent lg:via-[#000000]/35" />
 
-        {/* Subtle warm Neon Orange studio edge accent */}
-        <div className="absolute -top-28 right-0 h-[380px] w-[480px] rounded-full bg-[#FF6B1A]/[0.09] blur-[120px]" />
+        {/* Subtle bottom transition toward the curved white wave divider */}
+        <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#000000]/75 to-transparent" />
       </div>
 
       {/* Foreground Content */}
       <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-8">
-        <div className="max-w-2xl">
+        <div className="max-w-xl lg:max-w-[600px]">
           <p className="mb-4 text-sm font-medium tracking-wide text-[#FF8433]">
             Agência de Engenharia Digital · Sites &amp; Aplicativos
           </p>
 
-          <h1 className="font-display text-[clamp(2.5rem,5vw,4.25rem)] font-extrabold leading-[1.06] tracking-tight text-white [text-wrap:balance]">
+          <h1 className="font-display text-[clamp(2.5rem,4.8vw,4.15rem)] font-extrabold leading-[1.06] tracking-tight text-white [text-wrap:balance]">
             Construa sua{' '}
             <span className="text-[#FF6B1A]">Presença Digital</span>
           </h1>
 
-          <p className="mt-5 max-w-xl text-base leading-relaxed text-[#D4D7E0] sm:text-lg">
+          <p className="mt-5 max-w-lg text-base leading-relaxed text-[#D4D7E0] sm:text-lg">
             Soluções modernas em sites institucionais, landing pages de alta conversão e aplicativos sob medida para impulsionar o seu negócio.
           </p>
 
@@ -107,16 +120,14 @@ export function HeroSection({ projects }: HeroSectionProps) {
 
             <a
               href="#portfolio"
-              className="inline-flex min-h-12 shrink-0 items-center gap-2 whitespace-nowrap rounded-xl border border-white/20 bg-[#08080C]/65 px-5 py-3 text-sm font-semibold text-white backdrop-blur-md transition-colors duration-150 hover:border-[#FF6B1A]/60 hover:bg-[#0B0B10]/85"
+              className="inline-flex min-h-12 shrink-0 items-center gap-2 whitespace-nowrap rounded-xl border border-white/20 bg-[#08080C]/70 px-5 py-3 text-sm font-semibold text-white backdrop-blur-md transition-colors duration-150 hover:border-[#FF6B1A]/60 hover:bg-[#0B0B10]/90"
             >
               <span>Explorar Portfólio</span>
             </a>
           </div>
-        </div>
 
-        {/* Bottom row: quiet proof metrics on left + subtle background-site indicator & controls on right */}
-        <div className="mt-14 flex flex-col justify-between gap-8 border-t border-white/12 pt-7 lg:flex-row lg:items-end">
-          <div className="grid max-w-md grid-cols-3 gap-6">
+          {/* Quiet proof metrics aligned on the left so the right side of the banner stays completely unobstructed */}
+          <div className="mt-12 grid max-w-md grid-cols-3 gap-6 border-t border-white/12 pt-7 sm:mt-14">
             <div>
               <p className="font-display text-xl font-bold whitespace-nowrap tabular-nums text-white sm:text-2xl">
                 {projects.length}+
@@ -136,82 +147,6 @@ export function HeroSection({ projects }: HeroSectionProps) {
               <p className="mt-0.5 text-xs text-[#B2B7C4]">Retorno ágil</p>
             </div>
           </div>
-
-          {activeProject && (
-            <div className="flex flex-col gap-3 sm:items-end">
-              <div className="flex flex-wrap items-center gap-2 text-xs text-[#D4D7E0]">
-                <span className="text-[#9EA3B0]">Em destaque no fundo:</span>
-                <span
-                  className="font-semibold text-white"
-                  data-testid="hero-active-project"
-                >
-                  {activeProject.name}
-                </span>
-                <span aria-hidden="true" className="text-white/30">·</span>
-                <a
-                  href={activeProject.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex shrink-0 items-center gap-1 font-medium text-[#FF6B1A] hover:underline"
-                >
-                  <span>{extractHostname(activeProject.url)}</span>
-                  <ExternalLink className="h-3 w-3" aria-hidden="true" />
-                </a>
-              </div>
-
-              <div className="flex items-center gap-3">
-                <span className="font-mono text-[11px] tabular-nums text-[#B2B7C4]">
-                  {String(currentIndex + 1).padStart(2, '0')} / {String(projects.length).padStart(2, '0')}
-                </span>
-
-                <div
-                  className="flex items-center gap-1.5"
-                  role="tablist"
-                  aria-label="Selecionar projeto de fundo do banner"
-                >
-                  {projects.map((proj, index) => {
-                    const isActive = index === currentIndex;
-                    return (
-                      <button
-                        key={proj.id}
-                        type="button"
-                        role="tab"
-                        aria-selected={isActive}
-                        aria-label={`Exibir ${proj.name}`}
-                        onClick={() => setActiveIndex(index)}
-                        className={`h-1.5 cursor-pointer rounded-full transition-all duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF6B1A] ${
-                          isActive
-                            ? 'w-5 bg-[#FF6B1A]'
-                            : 'w-1.5 bg-white/30 hover:bg-white/60'
-                        }`}
-                      />
-                    );
-                  })}
-                </div>
-
-                {safeLength > 1 && (
-                  <div className="flex items-center gap-1.5">
-                    <button
-                      type="button"
-                      onClick={handlePrev}
-                      aria-label="Projeto anterior no banner"
-                      className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-white/15 bg-[#08080A]/75 text-white backdrop-blur-md transition-colors hover:border-[#FF6B1A] hover:bg-[#FF6B1A] hover:text-[#08080A]"
-                    >
-                      <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={handleNext}
-                      aria-label="Próximo projeto no banner"
-                      className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-white/15 bg-[#08080A]/75 text-white backdrop-blur-md transition-colors hover:border-[#FF6B1A] hover:bg-[#FF6B1A] hover:text-[#08080A]"
-                    >
-                      <ChevronRight className="h-4 w-4" aria-hidden="true" />
-                    </button>
-                  </div>
-                )}
-              </div>
-            </div>
-          )}
         </div>
       </div>
 
