@@ -1,4 +1,6 @@
 import type {
+  ConsultoriaWaitlistInput,
+  ConsultoriaWaitlistValidationResult,
   LeadFormInput,
   LeadSubmission,
   LeadValidationResult,
@@ -198,4 +200,57 @@ export function buildAdminOutreachWhatsAppUrl(lead: LeadSubmission): string {
   }
   const message = `Olá, ${lead.name}! Tudo bem? Aqui é da Agência Dgpixel. Recebemos sua solicitação sobre ${lead.projectType} para o segmento ${lead.sector} e gostaríamos de conversar sobre a sua ideia!`;
   return `https://wa.me/${digits}?text=${encodeURIComponent(message)}`;
+}
+
+export function validateConsultoriaWaitlist(
+  input: ConsultoriaWaitlistInput
+): ConsultoriaWaitlistValidationResult {
+  const errors: Partial<Record<keyof ConsultoriaWaitlistInput, string>> = {};
+
+  if (!input.name.trim() || input.name.trim().length < 2) {
+    errors.name = 'Informe seu nome completo ou empresa.';
+  }
+
+  const phoneDigits = input.phone.replace(/\D/g, '');
+  if (phoneDigits.length < 10) {
+    errors.phone = 'Informe um WhatsApp válido com DDD.';
+  }
+
+  const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if (!emailPattern.test(input.email.trim())) {
+    errors.email = 'Informe um endereço de e-mail válido.';
+  }
+
+  if (!input.profile.trim()) {
+    errors.profile = 'Selecione o seu perfil de atendimento.';
+  }
+
+  if (!input.interest.trim()) {
+    errors.interest = 'Selecione o formato de seu interesse.';
+  }
+
+  return {
+    valid: Object.keys(errors).length === 0,
+    errors,
+  };
+}
+
+export function buildConsultoriaWhatsAppUrl(
+  input: ConsultoriaWaitlistInput,
+  agencyPhone: string = '5564984530700'
+): string {
+  const cleanAgency = agencyPhone.replace(/\D/g, '') || '5564984530700';
+  const lines = [
+    'Olá, Rogério! Quero entrar na lista VIP da Consultoria Financeira (Parceria Dgpixel + Prof. José Florenço Neto):',
+    '',
+    `*Nome / Empresa:* ${input.name.trim()}`,
+    `*WhatsApp:* ${input.phone.trim()}`,
+    `*E-mail:* ${input.email.trim()}`,
+    `*Perfil:* ${input.profile}`,
+    `*Formato de interesse:* ${input.interest}`,
+  ];
+  if (input.goal.trim()) {
+    lines.push(`*Objetivo:* ${input.goal.trim()}`);
+  }
+  return `https://wa.me/${cleanAgency}?text=${encodeURIComponent(lines.join('\n'))}`;
 }

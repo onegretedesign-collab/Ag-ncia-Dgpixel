@@ -2,8 +2,12 @@ import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
 import {
   ArrowDown,
   ArrowUp,
+  Briefcase,
   ExternalLink,
+  Eye,
+  EyeOff,
   FolderKanban,
+  Globe,
   Handshake,
   Lock,
   LogOut,
@@ -34,6 +38,9 @@ interface AdminModalProps {
   projects: PortfolioProject[];
   partners: Partner[];
   leads: LeadSubmission[];
+  consultoriaPublished: boolean;
+  onToggleConsultoriaPublished: (published: boolean) => void;
+  onPreviewConsultoria: () => void;
   onUpdateProjects: (next: PortfolioProject[]) => void;
   onResetProjects: () => void;
   onUpdatePartners: (next: Partner[]) => void;
@@ -48,6 +55,9 @@ export function AdminModal({
   projects,
   partners,
   leads,
+  consultoriaPublished,
+  onToggleConsultoriaPublished,
+  onPreviewConsultoria,
   onUpdateProjects,
   onResetProjects,
   onUpdatePartners,
@@ -56,7 +66,7 @@ export function AdminModal({
   const [authenticated, setAuthenticated] = useState(false);
   const [passwordInput, setPasswordInput] = useState('');
   const [authError, setAuthError] = useState('');
-  const [activeTab, setActiveTab] = useState<'projects' | 'partners' | 'leads'>('projects');
+  const [activeTab, setActiveTab] = useState<'projects' | 'partners' | 'consultoria' | 'leads'>('projects');
 
   // Project add/edit form state
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -431,6 +441,21 @@ export function AdminModal({
               >
                 <Handshake className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Parceiros ({partners.length})</span>
+              </button>
+
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === 'consultoria'}
+                onClick={() => setActiveTab('consultoria')}
+                className={`inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-lg px-4 text-xs font-semibold transition-colors ${
+                  activeTab === 'consultoria'
+                    ? 'bg-[#FF6B1A] text-[#08080A]'
+                    : 'text-[#C9CCD6] hover:bg-white/5 hover:text-white'
+                }`}
+              >
+                <Briefcase className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Consultoria ({consultoriaPublished ? 'No Ar' : 'Standby'})</span>
               </button>
 
               <button
@@ -902,6 +927,99 @@ export function AdminModal({
                         ))}
                       </div>
                     )}
+                  </div>
+                </div>
+              ) : activeTab === 'consultoria' ? (
+                /* Consultoria Standby / Publish Tab */
+                <div className="space-y-6">
+                  <div className="rounded-xl border border-white/10 bg-[#121218] p-6">
+                    <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
+                      <div>
+                        <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#FF8433]">
+                          Página Especial · Breve Parceria Dgpixel
+                        </p>
+                        <h3 className="mt-1.5 font-display text-lg font-bold text-white">
+                          Consultoria Financeira — Prof. José Florenço Neto
+                        </h3>
+                        <p className="mt-1.5 max-w-xl text-sm leading-relaxed text-[#9EA3B0]">
+                          Página pronta para lançamento de mentorias online, mentorias presenciais, cursos e ebooks com lista VIP integrada ao WhatsApp.
+                        </p>
+                      </div>
+
+                      <div className="shrink-0 text-left sm:text-right">
+                        <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#9EA3B0]">
+                          Status atual
+                        </p>
+                        <p
+                          data-testid="consultoria-admin-status"
+                          className={`mt-1 text-sm font-bold ${
+                            consultoriaPublished ? 'text-[#4ADE80]' : 'text-[#FF8433]'
+                          }`}
+                        >
+                          {consultoriaPublished
+                            ? 'Publicada no menu principal'
+                            : 'Em Standby (oculta no menu)'}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-white/10 pt-5">
+                      <button
+                        type="button"
+                        onClick={onPreviewConsultoria}
+                        className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg bg-[#FF6B1A] px-4 text-xs font-bold text-[#08080A] transition-colors hover:bg-[#FF7F33]"
+                      >
+                        <Eye className="h-4 w-4" aria-hidden="true" />
+                        <span>Visualizar Página</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => onToggleConsultoriaPublished(!consultoriaPublished)}
+                        className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border border-white/15 bg-[#08080B] px-4 text-xs font-semibold text-white transition-colors hover:border-[#FF6B1A] hover:text-[#FF8433]"
+                      >
+                        {consultoriaPublished ? (
+                          <>
+                            <EyeOff className="h-4 w-4" aria-hidden="true" />
+                            <span>Colocar em Standby</span>
+                          </>
+                        ) : (
+                          <>
+                            <Globe className="h-4 w-4" aria-hidden="true" />
+                            <span>Publicar no Menu Principal</span>
+                          </>
+                        )}
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div className="rounded-xl border border-white/10 bg-[#101016] p-5">
+                      <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#9EA3B0]">
+                        Mentor &amp; Referência
+                      </p>
+                      <p className="mt-2 font-display text-sm font-bold text-white">
+                        Professor José Florenço Neto
+                      </p>
+                      <p className="mt-1 text-xs text-[#C9CCD6]">
+                        Treinador e Estrategista · Canal JF Neto - ProMaker
+                      </p>
+                      <p className="mt-2 text-xs text-[#9EA3B0]">
+                        Inclui foto oficial, frase-guia e episódios reais de vendas e gestão de desempenho do YouTube.
+                      </p>
+                    </div>
+
+                    <div className="rounded-xl border border-white/10 bg-[#101016] p-5">
+                      <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#9EA3B0]">
+                        Formatos e Acesso Direto
+                      </p>
+                      <p className="mt-2 text-xs leading-relaxed text-[#D6D9E2]">
+                        Mentorias Online · Mentorias Presenciais · Cursos · Ebooks
+                      </p>
+                      <p className="mt-2 text-xs text-[#9EA3B0]">
+                        Enquanto estiver em standby, a página não aparece para visitantes no cabeçalho nem no rodapé, mas pode ser acessada a qualquer momento por aqui ou via <span className="font-mono text-[#FF8433]">#consultoria</span>.
+                      </p>
+                    </div>
                   </div>
                 </div>
               ) : (

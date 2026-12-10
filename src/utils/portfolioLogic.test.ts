@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   buildAdminOutreachWhatsAppUrl,
+  buildConsultoriaWhatsAppUrl,
   buildDirectWhatsAppUrl,
   buildLeadWhatsAppUrl,
   extractHostname,
@@ -12,6 +13,7 @@ import {
   normalizeProjectUrl,
   reorderPartners,
   reorderProjects,
+  validateConsultoriaWaitlist,
   validateLeadForm,
   validatePartnerInput,
 } from './portfolioLogic';
@@ -171,4 +173,40 @@ test('partner validation and reordering handle URLs, uploaded images, and order 
     assert.equal(isValidHttpUrl(partner.url), true);
     assert.ok(partner.logoUrl.startsWith('/assets/partners/'));
   }
+});
+
+test('consultoria waitlist validation and WhatsApp URL builder work cleanly', () => {
+  const invalid = validateConsultoriaWaitlist({
+    name: 'A',
+    phone: '123',
+    email: 'invalido',
+    profile: '',
+    interest: '',
+    goal: '',
+  });
+  assert.equal(invalid.valid, false);
+  assert.ok(invalid.errors.name);
+  assert.ok(invalid.errors.phone);
+  assert.ok(invalid.errors.email);
+  assert.ok(invalid.errors.profile);
+  assert.ok(invalid.errors.interest);
+
+  const validInput = {
+    name: 'Marcos Oliveira · Grupo Alfa',
+    phone: '(64) 98453-0700',
+    email: 'marcos@grupoalfa.com.br',
+    profile: 'Empresário / Empresa',
+    interest: 'Mentoria Online',
+    goal: 'Estruturar fluxo de caixa e margem de lucro.',
+  };
+  const valid = validateConsultoriaWaitlist(validInput);
+  assert.equal(valid.valid, true);
+  assert.deepEqual(valid.errors, {});
+
+  const url = buildConsultoriaWhatsAppUrl(validInput, DEFAULT_AGENCY_WHATSAPP);
+  assert.ok(url.startsWith('https://wa.me/5564984530700?text='));
+  const decoded = decodeURIComponent(url);
+  assert.ok(decoded.includes('José Florenço Neto'));
+  assert.ok(decoded.includes('Mentoria Online'));
+  assert.ok(decoded.includes('Marcos Oliveira'));
 });

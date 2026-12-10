@@ -1,6 +1,13 @@
 import { Lightbulb, MessageCircle, ShieldCheck, TrendingUp, Users } from 'lucide-react';
 import { AGENCY_CONTACT } from '../data/seedProjects';
+import type { ActivePage } from '../types/portfolio';
 import { buildDirectWhatsAppUrl } from '../utils/portfolioLogic';
+
+interface FooterProps {
+  activePage: ActivePage;
+  consultoriaPublished: boolean;
+  onNavigatePage: (page: ActivePage, sectionId?: string) => void;
+}
 
 const DIFFERENTIALS = [
   { label: 'Soluções Criativas', icon: Lightbulb },
@@ -9,9 +16,24 @@ const DIFFERENTIALS = [
   { label: 'Crescimento Contínuo', icon: TrendingUp },
 ];
 
-export function Footer() {
+export function Footer({
+  activePage,
+  consultoriaPublished,
+  onNavigatePage,
+}: FooterProps) {
   const year = new Date().getFullYear();
   const directWhatsAppUrl = buildDirectWhatsAppUrl(AGENCY_CONTACT.whatsappDigits);
+
+  const handleLink = (
+    event: React.MouseEvent<HTMLAnchorElement>,
+    page: ActivePage,
+    sectionId?: string
+  ) => {
+    if (page !== activePage) {
+      event.preventDefault();
+      onNavigatePage(page, sectionId);
+    }
+  };
 
   return (
     <footer className="bg-white pt-6 pb-12">
@@ -39,6 +61,7 @@ export function Footer() {
           <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
             <a
               href="#inicio"
+              onClick={(e) => handleLink(e, 'home', 'inicio')}
               className="flex shrink-0 items-center focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FF6B1A]"
             >
               <img
@@ -74,20 +97,49 @@ export function Footer() {
             © {year} Agência Dgpixel. Todos os direitos reservados.
           </p>
 
-          <div className="flex items-center gap-5 text-xs font-medium text-[#4E535B]">
-            <a href="#inicio" className="hover:text-[#D44700]">
+          <div className="flex flex-wrap items-center justify-center gap-5 text-xs font-medium text-[#4E535B]">
+            <a
+              href="#inicio"
+              onClick={(e) => handleLink(e, 'home', 'inicio')}
+              className="hover:text-[#D44700]"
+            >
               Início
             </a>
-            <a href="#servicos" className="hover:text-[#D44700]">
+            <a
+              href="#servicos"
+              onClick={(e) => handleLink(e, 'home', 'servicos')}
+              className="hover:text-[#D44700]"
+            >
               Serviços
             </a>
-            <a href="#portfolio" className="hover:text-[#D44700]">
+            <a
+              href="#portfolio"
+              onClick={(e) => handleLink(e, 'home', 'portfolio')}
+              className="hover:text-[#D44700]"
+            >
               Portfólio
             </a>
-            <a href="#parceiros" className="hover:text-[#D44700]">
+            {consultoriaPublished && (
+              <a
+                href="#consultoria"
+                onClick={(e) => handleLink(e, 'consultoria')}
+                className="hover:text-[#D44700]"
+              >
+                Consultoria
+              </a>
+            )}
+            <a
+              href="#parceiros"
+              onClick={(e) => handleLink(e, 'home', 'parceiros')}
+              className="hover:text-[#D44700]"
+            >
               Parceiros
             </a>
-            <a href="#orcamento" className="hover:text-[#D44700]">
+            <a
+              href="#orcamento"
+              onClick={(e) => handleLink(e, 'home', 'orcamento')}
+              className="hover:text-[#D44700]"
+            >
               Orçamento
             </a>
           </div>

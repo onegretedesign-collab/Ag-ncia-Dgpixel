@@ -1,20 +1,58 @@
 import { useState } from 'react';
 import { Lock, Menu, X } from 'lucide-react';
+import type { ActivePage } from '../types/portfolio';
 
 interface HeaderProps {
+  activePage: ActivePage;
+  consultoriaPublished: boolean;
+  onNavigatePage: (page: ActivePage, sectionId?: string) => void;
   onOpenAdmin: () => void;
 }
 
-const NAV_ITEMS = [
-  { label: 'Início', href: '#inicio' },
-  { label: 'Portfólio', href: '#portfolio' },
-  { label: 'Serviços', href: '#servicos' },
-  { label: 'Parceiros', href: '#parceiros' },
-  { label: 'Solicitar Orçamento', href: '#orcamento' },
-];
+interface NavItem {
+  label: string;
+  href: string;
+  page: ActivePage;
+  sectionId?: string;
+}
 
-export function Header({ onOpenAdmin }: HeaderProps) {
+export function Header({
+  activePage,
+  consultoriaPublished,
+  onNavigatePage,
+  onOpenAdmin,
+}: HeaderProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  const navItems: NavItem[] =
+    activePage === 'consultoria'
+      ? [
+          { label: 'Portfólio', href: '#inicio', page: 'home', sectionId: 'inicio' },
+          { label: 'Soluções', href: '#solucoes', page: 'consultoria', sectionId: 'solucoes' },
+          { label: 'O Mentor', href: '#mentor', page: 'consultoria', sectionId: 'mentor' },
+          { label: 'Conteúdos', href: '#conteudos', page: 'consultoria', sectionId: 'conteudos' },
+          { label: 'Lista VIP', href: '#lista-vip', page: 'consultoria', sectionId: 'lista-vip' },
+        ]
+      : consultoriaPublished
+        ? [
+            { label: 'Portfólio', href: '#portfolio', page: 'home', sectionId: 'portfolio' },
+            { label: 'Serviços', href: '#servicos', page: 'home', sectionId: 'servicos' },
+            { label: 'Consultoria', href: '#consultoria', page: 'consultoria' },
+            { label: 'Parceiros', href: '#parceiros', page: 'home', sectionId: 'parceiros' },
+            { label: 'Orçamento', href: '#orcamento', page: 'home', sectionId: 'orcamento' },
+          ]
+        : [
+            { label: 'Início', href: '#inicio', page: 'home', sectionId: 'inicio' },
+            { label: 'Portfólio', href: '#portfolio', page: 'home', sectionId: 'portfolio' },
+            { label: 'Serviços', href: '#servicos', page: 'home', sectionId: 'servicos' },
+            { label: 'Parceiros', href: '#parceiros', page: 'home', sectionId: 'parceiros' },
+            { label: 'Solicitar Orçamento', href: '#orcamento', page: 'home', sectionId: 'orcamento' },
+          ];
+
+  const handleNavClick = (item: NavItem) => {
+    setMobileMenuOpen(false);
+    onNavigatePage(item.page, item.sectionId);
+  };
 
   return (
     <header className="sticky top-0 z-40 border-b border-white/10 bg-[#060608]/92 backdrop-blur-md">
@@ -22,6 +60,12 @@ export function Header({ onOpenAdmin }: HeaderProps) {
         {/* Zone 1: Brand Logo */}
         <a
           href="#inicio"
+          onClick={(e) => {
+            if (activePage !== 'home') {
+              e.preventDefault();
+              onNavigatePage('home', 'inicio');
+            }
+          }}
           className="flex shrink-0 items-center focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FF6B1A]"
         >
           <img
@@ -39,10 +83,18 @@ export function Header({ onOpenAdmin }: HeaderProps) {
           aria-label="Navegação principal"
           className="hidden items-center gap-7 md:flex"
         >
-          {NAV_ITEMS.map((item) => (
+          {navItems.map((item) => (
             <a
-              key={item.href}
+              key={`${item.page}-${item.label}`}
               href={item.href}
+              onClick={(e) => {
+                if (item.page !== activePage) {
+                  e.preventDefault();
+                  handleNavClick(item);
+                } else {
+                  setMobileMenuOpen(false);
+                }
+              }}
               className="shrink-0 whitespace-nowrap text-sm font-medium text-[#D2D4DC] transition-colors duration-150 hover:text-[#FF6B1A] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FF6B1A]"
             >
               {item.label}
@@ -80,11 +132,18 @@ export function Header({ onOpenAdmin }: HeaderProps) {
           className="border-t border-white/10 bg-[#0A0A0E] px-5 py-4 md:hidden"
         >
           <div className="flex flex-col gap-1">
-            {NAV_ITEMS.map((item) => (
+            {navItems.map((item) => (
               <a
-                key={item.href}
+                key={`${item.page}-${item.label}`}
                 href={item.href}
-                onClick={() => setMobileMenuOpen(false)}
+                onClick={(e) => {
+                  if (item.page !== activePage) {
+                    e.preventDefault();
+                    handleNavClick(item);
+                  } else {
+                    setMobileMenuOpen(false);
+                  }
+                }}
                 className="flex min-h-11 items-center rounded-lg px-3 text-sm font-medium text-[#E5E7EB] transition-colors hover:bg-white/5 hover:text-[#FF6B1A]"
               >
                 {item.label}

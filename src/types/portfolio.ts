@@ -54,3 +54,19 @@ export interface LeadValidationResult {
   valid: boolean;
   errors: Partial<Record<keyof LeadFormInput, string>>;
 }
+
+export type ActivePage = 'home' | 'consultoria';
+
+export interface ConsultoriaWaitlistInput {
+  name: string;
+  phone: string;
+  email: string;
+  profile: string;
+  interest: string;
+  goal: string;
+}
+
+export interface ConsultoriaWaitlistValidationResult {
+  valid: boolean;
+  errors: Partial<Record<keyof ConsultoriaWaitlistInput, string>>;
+}
