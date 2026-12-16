@@ -4,6 +4,7 @@ import {
   ArrowRight,
   BookOpen,
   CheckCircle2,
+  Cpu,
   ExternalLink,
   GraduationCap,
   Laptop,
@@ -14,6 +15,15 @@ import {
 import heroStudioImg from '../assets/images/consultoria_hero_studio_1796870265873.jpg';
 import mentoriaPresencialImg from '../assets/images/consultoria_mentoria_presencial_1796870268307.jpg';
 import ebooksEditorialImg from '../assets/images/consultoria_ebooks_editorial_1796870269129.jpg';
+import {
+  PROFESSOR_FULL_NAME,
+  PROFESSOR_TITLE,
+  TRAINING_CONSIDERATIONS,
+  TRAINING_TRACKS,
+  countTrackPeopleTopics,
+  type TrainingTrack,
+  type TrainingTrackId,
+} from '../data/consultoriaTrainings';
 import { AGENCY_CONTACT } from '../data/seedProjects';
 import type { ConsultoriaWaitlistInput, LeadSubmission } from '../types/portfolio';
 import {
@@ -34,9 +44,10 @@ const YOUTUBE_CHANNEL_URL =
 
 const WAITLIST_PROFILES = [
   'Empresário / Empresa',
+  'Gestor / Coordenador',
+  'Líder / Professor / Instituição de Ensino',
+  'Colaborador / Aluno',
   'Profissional / Finanças Pessoais',
-  'Líder / Equipe Gestora',
-  'Autônomo / Prestador de Serviços',
 ] as const;
 
 const WAITLIST_INTERESTS = [
@@ -44,6 +55,7 @@ const WAITLIST_INTERESTS = [
   'Mentoria Presencial',
   'Cursos',
   'Ebooks',
+  'Treinamentos & Palestras Sob Medida',
   'Pacote Corporativo Completo',
 ] as const;
 
@@ -95,15 +107,31 @@ export function ConsultoriaPage({
   >({});
   const [submittedData, setSubmittedData] =
     useState<ConsultoriaWaitlistInput | null>(null);
+  const [activeTrackId, setActiveTrackId] = useState<TrainingTrackId>('gestores');
   const [heroImgFailed, setHeroImgFailed] = useState(false);
   const [presencialImgFailed, setPresencialImgFailed] = useState(false);
   const [ebooksImgFailed, setEbooksImgFailed] = useState(false);
   const [professorImgFailed, setProfessorImgFailed] = useState(false);
   const [podImgFailed, setPodImgFailed] = useState(false);
 
+  const activeTrack =
+    TRAINING_TRACKS.find((track) => track.id === activeTrackId) ?? TRAINING_TRACKS[0];
+
   const handleSelectOffering = (interestLabel: string) => {
     setSubmittedData(null);
     setForm((prev) => ({ ...prev, interest: interestLabel }));
+    setErrors((prev) => ({ ...prev, interest: undefined }));
+    const target = document.getElementById('lista-vip');
+    target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  const handleSelectTrack = (track: TrainingTrack) => {
+    setSubmittedData(null);
+    setForm((prev) => ({
+      ...prev,
+      interest: track.recommendedInterest,
+      goal: track.prefillGoal,
+    }));
     setErrors((prev) => ({ ...prev, interest: undefined }));
     const target = document.getElementById('lista-vip');
     target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -142,11 +170,11 @@ export function ConsultoriaPage({
       name: cleanSubmission.name,
       phone: cleanSubmission.phone,
       email: cleanSubmission.email,
-      sector: `Consultoria Financeira · ${cleanSubmission.profile}`,
-      projectType: `${cleanSubmission.interest} (Prof. José Florenço Neto)`,
+      sector: `Consultoria & Treinamentos · ${cleanSubmission.profile}`,
+      projectType: `${cleanSubmission.interest} (Prof. ${PROFESSOR_FULL_NAME})`,
       description:
         cleanSubmission.goal ||
-        `Pré-cadastro na Lista VIP para ${cleanSubmission.interest} — Parceria Dgpixel & Prof. José Florenço Neto.`,
+        `Pré-cadastro na Lista VIP para ${cleanSubmission.interest} — Parceria Dgpixel & Prof. ${PROFESSOR_FULL_NAME}.`,
       createdAt: new Date().toISOString(),
     };
 
@@ -165,7 +193,7 @@ export function ConsultoriaPage({
           email: 'contato@agenciadgpixel.com',
           profile: 'Empresário / Empresa',
           interest: 'Lista VIP de Lançamento',
-          goal: 'Quero receber informações em primeira mão sobre as mentorias, cursos e ebooks com o Professor José Florenço Neto.',
+          goal: `Quero receber informações em primeira mão sobre as mentorias, cursos, ebooks e treinamentos com o Professor ${PROFESSOR_FULL_NAME}.`,
         },
         agencyWhatsApp
       );
@@ -210,14 +238,14 @@ export function ConsultoriaPage({
 
             <p className="text-xs font-medium tracking-wide text-[#A5AAB6]">
               {isPublished
-                ? 'Parceria Oficial · Agência Dgpixel & Prof. José Florenço Neto'
+                ? `Parceria Oficial · Agência Dgpixel & Prof. ${PROFESSOR_FULL_NAME}`
                 : 'Prévia em Standby · Breve Parceria Agência Dgpixel'}
             </p>
           </div>
 
           <div className="max-w-2xl">
             <p className="mb-4 text-sm font-medium tracking-wide text-[#FF8433]">
-              Em Breve · Parceria Dgpixel · Educação &amp; Consultoria Financeira
+              Em Breve · Parceria Dgpixel · Finanças, Liderança &amp; Alta Performance
             </p>
 
             <h1 className="font-display text-[clamp(2.35rem,4.7vw,3.95rem)] font-extrabold leading-[1.06] tracking-tight text-white [text-wrap:balance]">
@@ -226,12 +254,13 @@ export function ConsultoriaPage({
             </h1>
 
             <p className="mt-5 max-w-xl text-base leading-relaxed text-[#D4D7E0] sm:text-lg">
-              Consultoria estratégica para empresas, empresários e pessoas que
-              querem aprimorar seus conhecimentos na área financeira — com o{' '}
+              Consultoria financeira, formações e treinamentos sob medida para
+              empresas, gestores, equipes e pessoas que buscam evoluir em
+              finanças, liderança, vendas e tecnologia — com o{' '}
               <strong className="font-semibold text-white">
-                Professor José Florenço Neto
+                Professor {PROFESSOR_FULL_NAME}
               </strong>
-              , Treinador e Estrategista.
+              , {PROFESSOR_TITLE}.
             </p>
 
             <div className="mt-8 flex flex-wrap items-center gap-4">
@@ -244,10 +273,10 @@ export function ConsultoriaPage({
               </a>
 
               <a
-                href="#solucoes"
+                href="#treinamentos"
                 className="inline-flex min-h-12 shrink-0 items-center gap-2 whitespace-nowrap rounded-xl border border-white/20 bg-[#08080C]/70 px-5 py-3 text-sm font-semibold text-white backdrop-blur-md transition-colors duration-150 hover:border-[#FF6B1A]/60 hover:bg-[#0B0B10]/90"
               >
-                <span>Conhecer os Formatos</span>
+                <span>Explorar Trilhas de Treinamento</span>
               </a>
             </div>
           </div>
@@ -263,11 +292,11 @@ export function ConsultoriaPage({
               </p>
             </div>
             <div>
-              <p className="font-display text-xl font-bold text-white sm:text-2xl">
-                Empresas &amp; Pessoas
+              <p className="font-display text-xl font-bold tabular-nums text-white sm:text-2xl">
+                03 Trilhas Completas
               </p>
               <p className="mt-1 text-xs leading-relaxed text-[#B2B7C4]">
-                Fluxo de caixa, vendas, metas e finanças pessoais com clareza
+                Gestores e Coordenadores · Líderes e Professores · Colaboradores e Alunos
               </p>
             </div>
             <div>
@@ -275,7 +304,7 @@ export function ConsultoriaPage({
                 Breve Parceria Dgpixel
               </p>
               <p className="mt-1 text-xs leading-relaxed text-[#B2B7C4]">
-                Acesso prioritário e condições especiais para a 1ª turma
+                Treinamentos sob medida, dinâmicas práticas e acesso VIP
               </p>
             </div>
           </div>
@@ -349,7 +378,7 @@ export function ConsultoriaPage({
                   Encontros estratégicos ao vivo por videoconferência para
                   empresários e profissionais organizarem fluxo de caixa,
                   precificação, reservas financeiras e decisões de crescimento
-                  com acompanhamento direto do Professor José Florenço Neto.
+                  com acompanhamento direto do Professor {PROFESSOR_FULL_NAME}.
                 </p>
 
                 <div className="mt-6 grid grid-cols-1 gap-4 border-t border-white/10 pt-5 sm:grid-cols-2">
@@ -540,7 +569,240 @@ export function ConsultoriaPage({
         </div>
       </section>
 
-      {/* Stage 3: About Professor José Florenço Neto & Real YouTube Channel Highlights */}
+      {/* Stage 2.5: Full Interactive Trainings & Formations Catalog */}
+      <section
+        id="treinamentos"
+        className="scroll-mt-20 border-t border-[#E6E8EC] bg-[#F7F8FA] py-16 sm:py-20 lg:py-24"
+      >
+        <div className="mx-auto max-w-7xl px-5 sm:px-8">
+          <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
+            <div className="max-w-2xl">
+              <div className="flex items-center gap-3">
+                <h2 className="font-display text-sm font-bold text-[#D44700]">
+                  Formações &amp; Treinamentos Oficiais
+                </h2>
+                <span
+                  aria-hidden="true"
+                  className="h-[2px] w-12 rounded-full bg-[#FF6B1A]"
+                />
+              </div>
+              <p className="mt-3 font-display text-3xl font-extrabold tracking-tight text-[#0B0B0E] sm:text-4xl [text-wrap:balance]">
+                Trilhas sob medida para líderes, educadores e equipes
+              </p>
+            </div>
+
+            <p className="max-w-md text-sm leading-relaxed text-[#4E535B]">
+              Conteúdo estruturado pelo Professor {PROFESSOR_FULL_NAME} unindo
+              desenvolvimento humano, finanças, liderança, vendas e recursos
+              tecnológicos de alta performance.
+            </p>
+          </div>
+
+          {/* 3-Audience Track Switcher */}
+          <div
+            role="tablist"
+            aria-label="Trilhas de formação por público"
+            className="mt-9 grid grid-cols-1 gap-3 sm:grid-cols-3"
+          >
+            {TRAINING_TRACKS.map((track) => {
+              const isSelected = track.id === activeTrack.id;
+              const peopleCount = countTrackPeopleTopics(track);
+              const techCount = track.techTopics.length;
+              return (
+                <button
+                  key={track.id}
+                  type="button"
+                  role="tab"
+                  id={`tab-track-${track.id}`}
+                  aria-selected={isSelected}
+                  aria-controls={`panel-track-${track.id}`}
+                  onClick={() => setActiveTrackId(track.id)}
+                  className={`flex cursor-pointer flex-col items-start justify-between rounded-2xl border p-5 text-left transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF6B1A] ${
+                    isSelected
+                      ? 'border-[#0B0B0E] bg-[#0B0B0E] text-white shadow-[0_14px_34px_rgba(11,11,14,0.16)]'
+                      : 'border-[#E4E7EC] bg-white text-[#0B0B0E] hover:border-[#FF6B1A]/60'
+                  }`}
+                >
+                  <div className="flex w-full items-center justify-between gap-2">
+                    <span
+                      className={`font-mono text-xs font-bold tabular-nums ${
+                        isSelected ? 'text-[#FF8433]' : 'text-[#D44700]'
+                      }`}
+                    >
+                      Trilha {track.orderLabel}
+                    </span>
+                    <span
+                      className={`font-mono text-[11px] tabular-nums ${
+                        isSelected ? 'text-[#A5AAB6]' : 'text-[#525760]'
+                      }`}
+                    >
+                      {peopleCount + techCount} temas
+                    </span>
+                  </div>
+                  <span className="mt-2 font-display text-base font-extrabold tracking-tight sm:text-lg">
+                    {track.shortLabel}
+                  </span>
+                  <span
+                    className={`mt-1 text-xs ${
+                      isSelected ? 'text-[#C9CCD6]' : 'text-[#525760]'
+                    }`}
+                  >
+                    {peopleCount} desenvolvimento · {techCount} tecnologia
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Active Track Panel */}
+          <div
+            role="tabpanel"
+            id={`panel-track-${activeTrack.id}`}
+            aria-labelledby={`tab-track-${activeTrack.id}`}
+            data-testid="active-training-panel"
+            className="mt-6"
+          >
+            {/* Track Summary Strip */}
+            <div className="flex flex-col justify-between gap-5 rounded-2xl border border-[#E6E8EC] bg-white p-6 sm:p-7 lg:flex-row lg:items-center">
+              <div className="max-w-2xl">
+                <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#D44700]">
+                  {activeTrack.audience}
+                </p>
+                <p className="mt-2 text-sm leading-relaxed text-[#3E434B] sm:text-base">
+                  {activeTrack.summary}
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => handleSelectTrack(activeTrack)}
+                className="inline-flex min-h-11 shrink-0 cursor-pointer items-center justify-center gap-2 self-start whitespace-nowrap rounded-xl bg-[#FF6B1A] px-5 py-2.5 text-xs font-bold text-[#08080A] transition-colors hover:bg-[#FF7F33] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF6B1A] lg:self-center"
+              >
+                <span>Solicitar esta trilha sob medida</span>
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+            </div>
+
+            {/* Asymmetric 12-Col Curriculum Split */}
+            <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
+              {/* Left 7 Cols: Desenvolvimento de Pessoas & Liderança */}
+              <div className="rounded-2xl border border-[#E6E8EC] bg-white p-6 sm:p-8 lg:col-span-7">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#ECEEF2] pb-5">
+                  <div>
+                    <p className="font-mono text-xs font-semibold tabular-nums text-[#D44700]">
+                      Eixo 01 · Humano, Financeiro &amp; Estratégico
+                    </p>
+                    <h3 className="mt-1 font-display text-xl font-extrabold tracking-tight text-[#0B0B0E] sm:text-2xl">
+                      {activeTrack.peopleHeading}
+                    </h3>
+                  </div>
+                  <Users
+                    className="h-5 w-5 shrink-0 text-[#FF6B1A]"
+                    aria-hidden="true"
+                  />
+                </div>
+
+                <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2">
+                  {activeTrack.peopleGroups.map((group) => (
+                    <div
+                      key={group.title}
+                      className="rounded-xl border border-[#ECEEF2] bg-[#FAFBFD] p-5"
+                    >
+                      <h4 className="font-display text-sm font-bold text-[#0B0B0E]">
+                        {group.title}
+                      </h4>
+                      <ul className="mt-3.5 space-y-2.5">
+                        {group.topics.map((topic) => (
+                          <li
+                            key={topic}
+                            className="flex items-start gap-2.5 text-xs leading-relaxed text-[#3E434B]"
+                          >
+                            <span
+                              aria-hidden="true"
+                              className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#FF6B1A]"
+                            />
+                            <span>{topic}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Right 5 Cols: Recursos Tecnológicos (Black Piano Card) */}
+              <div className="piano-surface flex flex-col justify-between rounded-2xl border border-black/15 p-6 text-white sm:p-8 lg:col-span-5">
+                <div>
+                  <div className="flex items-center justify-between gap-3 border-b border-white/10 pb-5">
+                    <div>
+                      <p className="font-mono text-xs font-semibold tabular-nums text-[#FF8433]">
+                        Eixo 02 · Ferramentas &amp; IA Aplicada
+                      </p>
+                      <h3 className="mt-1 font-display text-xl font-extrabold tracking-tight text-white sm:text-2xl">
+                        {activeTrack.techHeading}
+                      </h3>
+                    </div>
+                    <Cpu
+                      className="h-5 w-5 shrink-0 text-[#FF6B1A]"
+                      aria-hidden="true"
+                    />
+                  </div>
+
+                  <ol className="mt-5 divide-y divide-white/8">
+                    {activeTrack.techTopics.map((topic, index) => (
+                      <li
+                        key={topic}
+                        className="flex items-start gap-3 py-2.5 text-xs leading-relaxed text-[#E2E5ED] first:pt-0 last:pb-0 sm:text-[13px]"
+                      >
+                        <span className="w-6 shrink-0 font-mono text-[11px] font-semibold tabular-nums text-[#FF8433]">
+                          {String(index + 1).padStart(2, '0')}
+                        </span>
+                        <span>{topic}</span>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+
+                <div className="mt-7 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-5">
+                  <span className="text-xs text-[#A5AAB6]">
+                    Prática aplicada · Word, Excel, Google &amp; IA
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => handleSelectTrack(activeTrack)}
+                    className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 whitespace-nowrap text-xs font-bold text-[#FF8433] transition-colors hover:text-white"
+                  >
+                    <span>Personalizar módulos</span>
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Operational Considerations Strip (from Document Page 4, clean & brand-aligned) */}
+          <div className="mt-12 grid grid-cols-1 gap-6 border-t border-[#E4E7EC] pt-10 md:grid-cols-3">
+            {TRAINING_CONSIDERATIONS.map((item) => (
+              <div
+                key={item.number}
+                className="rounded-2xl border border-[#E6E8EC] bg-white p-6"
+              >
+                <p className="font-mono text-xs font-bold tabular-nums text-[#D44700]">
+                  {item.number} · Diferencial
+                </p>
+                <h3 className="mt-2 font-display text-base font-extrabold tracking-tight text-[#0B0B0E]">
+                  {item.title}
+                </h3>
+                <p className="mt-2 text-xs leading-relaxed text-[#4E535B] sm:text-sm">
+                  {item.description}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Stage 3: About Professor José Florêncio da Silva Neto & Real YouTube Channel Highlights */}
       <section
         id="mentor"
         className="showcase-grid-bg scroll-mt-20 border-y border-[#E6E8EC] py-16 sm:py-20 lg:py-24"
@@ -554,7 +816,7 @@ export function ConsultoriaPage({
                 {!professorImgFailed ? (
                   <img
                     src="/assets/consultoria-professor-avatar.jpg"
-                    alt="Professor José Florenço Neto — Treinador e Estrategista"
+                    alt={`Professor ${PROFESSOR_FULL_NAME} — ${PROFESSOR_TITLE}`}
                     loading="lazy"
                     decoding="async"
                     referrerPolicy="no-referrer"
@@ -610,11 +872,11 @@ export function ConsultoriaPage({
                 </div>
 
                 <h3 className="mt-3 font-display text-3xl font-extrabold tracking-tight text-[#0B0B0E] sm:text-4xl [text-wrap:balance]">
-                  Professor José Florenço Neto
+                  Professor {PROFESSOR_FULL_NAME}
                 </h3>
 
                 <p className="mt-1.5 text-sm font-semibold text-[#525760]">
-                  Treinador e Estrategista · ProMaker Academy · Parceria Agência
+                  {PROFESSOR_TITLE} · ProMaker Academy · Parceria Agência
                   Dgpixel
                 </p>
 
@@ -624,9 +886,9 @@ export function ConsultoriaPage({
                     JF Neto - ProMaker
                   </strong>
                   , une didática acessível, ferramentas tecnológicas e visão
-                  prática de gestão para capacitar empresas, empresários e
-                  pessoas comuns a tomarem decisões financeiras e comerciais com
-                  método.
+                  prática de gestão para capacitar gestores, líderes,
+                  professores, equipes e pessoas comuns a tomarem decisões
+                  financeiras, comerciais e profissionais com método.
                 </p>
 
                 <p className="mt-3 text-sm leading-relaxed text-[#4E535B] sm:text-base">
@@ -634,10 +896,11 @@ export function ConsultoriaPage({
                   <strong className="font-semibold text-[#0B0B0E]">
                     Agência Dgpixel
                   </strong>
-                  , seu método de ensino — já reconhecido em séries sobre gestão
-                  de vendas, avaliação de desempenho, Excel descomplicado e
-                  inteligência aplicada a negócios — chega agora no formato
-                  completo de consultoria, mentorias, cursos e ebooks.
+                  , seu portfólio de ensino — que abrange desde finanças,
+                  liderança, matemática das vendas e perfis comportamentais até
+                  Excel aplicado, ferramentas Google e Inteligência Artificial —
+                  chega agora no formato completo de consultoria, mentorias,
+                  cursos, ebooks e treinamentos sob medida.
                 </p>
 
                 <div className="mt-7 grid grid-cols-1 gap-4 border-t border-[#ECEEF2] pt-6 sm:grid-cols-3">
@@ -813,10 +1076,10 @@ export function ConsultoriaPage({
                   </h2>
 
                   <p className="mt-4 text-sm leading-relaxed text-[#C9CCD6] sm:text-base">
-                    Estamos finalizando a estrutura das mentorias, cursos e
-                    ebooks de consultoria financeira com o Professor José
-                    Florenço Neto. Cadastre-se para receber o aviso em primeira
-                    mão e condições exclusivas de lançamento.
+                    Estamos finalizando a estrutura das mentorias, cursos,
+                    ebooks e treinamentos sob medida com o Professor{' '}
+                    {PROFESSOR_FULL_NAME}. Cadastre-se para receber o aviso em
+                    primeira mão e condições exclusivas de lançamento.
                   </p>
 
                   <div className="mt-7 space-y-3 border-t border-white/10 pt-6 text-sm text-[#D4D7E0]">

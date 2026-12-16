@@ -29,6 +29,7 @@ export function Header({
       ? [
           { label: 'Portfólio', href: '#inicio', page: 'home', sectionId: 'inicio' },
           { label: 'Soluções', href: '#solucoes', page: 'consultoria', sectionId: 'solucoes' },
+          { label: 'Treinamentos', href: '#treinamentos', page: 'consultoria', sectionId: 'treinamentos' },
           { label: 'O Mentor', href: '#mentor', page: 'consultoria', sectionId: 'mentor' },
           { label: 'Conteúdos', href: '#conteudos', page: 'consultoria', sectionId: 'conteudos' },
           { label: 'Lista VIP', href: '#lista-vip', page: 'consultoria', sectionId: 'lista-vip' },

@@ -241,7 +241,7 @@ export function buildConsultoriaWhatsAppUrl(
 ): string {
   const cleanAgency = agencyPhone.replace(/\D/g, '') || '5564984530700';
   const lines = [
-    'Olá, Rogério! Quero entrar na lista VIP da Consultoria Financeira (Parceria Dgpixel + Prof. José Florenço Neto):',
+    'Olá, Rogério! Quero entrar na lista VIP da Consultoria e Treinamentos (Parceria Dgpixel + Prof. José Florêncio da Silva Neto):',
     '',
     `*Nome / Empresa:* ${input.name.trim()}`,
     `*WhatsApp:* ${input.phone.trim()}`,

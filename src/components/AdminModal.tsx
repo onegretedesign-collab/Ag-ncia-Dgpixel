@@ -939,10 +939,10 @@ export function AdminModal({
                           Página Especial · Breve Parceria Dgpixel
                         </p>
                         <h3 className="mt-1.5 font-display text-lg font-bold text-white">
-                          Consultoria Financeira — Prof. José Florenço Neto
+                          Consultoria &amp; Treinamentos — Prof. José Florêncio da Silva Neto
                         </h3>
                         <p className="mt-1.5 max-w-xl text-sm leading-relaxed text-[#9EA3B0]">
-                          Página pronta para lançamento de mentorias online, mentorias presenciais, cursos e ebooks com lista VIP integrada ao WhatsApp.
+                          Página pronta para lançamento de mentorias online, mentorias presenciais, cursos, ebooks e trilhas completas de treinamentos com lista VIP integrada ao WhatsApp.
                         </p>
                       </div>
 
@@ -999,13 +999,13 @@ export function AdminModal({
                         Mentor &amp; Referência
                       </p>
                       <p className="mt-2 font-display text-sm font-bold text-white">
-                        Professor José Florenço Neto
+                        Professor José Florêncio da Silva Neto
                       </p>
                       <p className="mt-1 text-xs text-[#C9CCD6]">
                         Treinador e Estrategista · Canal JF Neto - ProMaker
                       </p>
                       <p className="mt-2 text-xs text-[#9EA3B0]">
-                        Inclui foto oficial, frase-guia e episódios reais de vendas e gestão de desempenho do YouTube.
+                        Inclui foto oficial, 3 trilhas completas de treinamentos (Gestores, Líderes/Professores e Colaboradores/Alunos) e episódios reais do YouTube.
                       </p>
                     </div>
 

@@ -23,6 +23,12 @@ import {
   SEED_PARTNERS,
   SEED_PROJECTS,
 } from '../data/seedProjects';
+import {
+  PROFESSOR_FULL_NAME,
+  TRAINING_CONSIDERATIONS,
+  TRAINING_TRACKS,
+  countTrackPeopleTopics,
+} from '../data/consultoriaTrainings';
 
 test('formatBrazilianPhone masks 10 and 11 digit numbers cleanly', () => {
   assert.equal(formatBrazilianPhone(''), '');
@@ -83,11 +89,19 @@ test('reorderProjects swaps adjacent elements safely and updates order indices',
   assert.equal(unchanged[0].id, sample[0].id);
 });
 
-test('seed data contains all 14 active projects with valid URLs, static covers, and unique categories', () => {
-  assert.equal(SEED_PROJECTS.length, 14);
+test('seed data contains all 15 active projects with valid URLs, static covers, and unique categories', () => {
+  assert.equal(SEED_PROJECTS.length, 15);
   assert.equal(
     SEED_PROJECTS.some((proj) => proj.id === 'proj-fisioterapy-protocolos'),
     false
+  );
+  assert.equal(
+    SEED_PROJECTS.some(
+      (proj) =>
+        proj.id === 'proj-tuliao-refrigeracao' &&
+        proj.url === 'https://tuliaorefrigeracao.ai.studio/'
+    ),
+    true
   );
   for (const proj of SEED_PROJECTS) {
     assert.equal(isValidHttpUrl(proj.url), true, `Invalid URL for ${proj.name}: ${proj.url}`);
@@ -206,7 +220,28 @@ test('consultoria waitlist validation and WhatsApp URL builder work cleanly', ()
   const url = buildConsultoriaWhatsAppUrl(validInput, DEFAULT_AGENCY_WHATSAPP);
   assert.ok(url.startsWith('https://wa.me/5564984530700?text='));
   const decoded = decodeURIComponent(url);
-  assert.ok(decoded.includes('José Florenço Neto'));
+  assert.ok(decoded.includes('José Florêncio da Silva Neto'));
   assert.ok(decoded.includes('Mentoria Online'));
   assert.ok(decoded.includes('Marcos Oliveira'));
+});
+
+test('consultoria training catalog includes all 3 audience tracks, topics, and considerations', () => {
+  assert.equal(PROFESSOR_FULL_NAME, 'José Florêncio da Silva Neto');
+  assert.equal(TRAINING_TRACKS.length, 3);
+  assert.equal(TRAINING_CONSIDERATIONS.length, 3);
+
+  const byId = Object.fromEntries(TRAINING_TRACKS.map((t) => [t.id, t]));
+  assert.equal(countTrackPeopleTopics(byId.gestores), 25);
+  assert.equal(byId.gestores.techTopics.length, 7);
+  assert.equal(countTrackPeopleTopics(byId.lideres), 11);
+  assert.equal(byId.lideres.techTopics.length, 13);
+  assert.equal(countTrackPeopleTopics(byId.colaboradores), 13);
+  assert.equal(byId.colaboradores.techTopics.length, 10);
+
+  for (const track of TRAINING_TRACKS) {
+    assert.ok(
+      track.techTopics.some((item) => item.includes('Inteligência Artificial')),
+      `Track ${track.id} should include IA module`
+    );
+  }
 });

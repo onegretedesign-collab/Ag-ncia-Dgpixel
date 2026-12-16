@@ -169,6 +169,15 @@ export const SEED_PROJECTS: PortfolioProject[] = [
     preferCover: true,
     order: 13,
   },
+  {
+    id: 'proj-tuliao-refrigeracao',
+    name: 'Tulião Refrigeração',
+    url: 'https://tuliaorefrigeracao.ai.studio/',
+    category: 'Serviços & Assistência',
+    coverImage: '/assets/portfolio/tuliao-refrigeracao.jpg',
+    preferCover: true,
+    order: 14,
+  },
 ];
 
 export const SEED_PARTNERS: Partner[] = [
