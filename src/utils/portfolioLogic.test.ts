@@ -89,8 +89,8 @@ test('reorderProjects swaps adjacent elements safely and updates order indices',
   assert.equal(unchanged[0].id, sample[0].id);
 });
 
-test('seed data contains all 15 active projects with valid URLs, static covers, and unique categories', () => {
-  assert.equal(SEED_PROJECTS.length, 15);
+test('seed data contains all 16 active projects with valid URLs, static covers, and unique categories', () => {
+  assert.equal(SEED_PROJECTS.length, 16);
   assert.equal(
     SEED_PROJECTS.some((proj) => proj.id === 'proj-fisioterapy-protocolos'),
     false
@@ -100,6 +100,14 @@ test('seed data contains all 15 active projects with valid URLs, static covers, 
       (proj) =>
         proj.id === 'proj-tuliao-refrigeracao' &&
         proj.url === 'https://tuliaorefrigeracao.ai.studio/'
+    ),
+    true
+  );
+  assert.equal(
+    SEED_PROJECTS.some(
+      (proj) =>
+        proj.id === 'proj-uwond-academy' &&
+        proj.url === 'https://uwondacademy.ai.studio/'
     ),
     true
   );

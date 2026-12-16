@@ -178,6 +178,15 @@ export const SEED_PROJECTS: PortfolioProject[] = [
     preferCover: true,
     order: 14,
   },
+  {
+    id: 'proj-uwond-academy',
+    name: 'UWond Academy',
+    url: 'https://uwondacademy.ai.studio/',
+    category: 'Landing Page',
+    coverImage: '/assets/portfolio/uwond-academy.jpg',
+    preferCover: true,
+    order: 15,
+  },
 ];
 
 export const SEED_PARTNERS: Partner[] = [
