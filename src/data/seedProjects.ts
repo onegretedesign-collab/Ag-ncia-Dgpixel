@@ -187,6 +187,33 @@ export const SEED_PROJECTS: PortfolioProject[] = [
     preferCover: true,
     order: 15,
   },
+  {
+    id: 'proj-dr-hallys-martins',
+    name: 'Dr. Hallys Martins Advocacia',
+    url: 'https://drhallysmartinsadvogado.ai.studio/',
+    category: 'Jurídico',
+    coverImage: '/assets/portfolio/dr-hallys-martins.jpg',
+    preferCover: true,
+    order: 16,
+  },
+  {
+    id: 'proj-studio-physiofit',
+    name: 'Studio Physiofit',
+    url: 'https://studiophysiofit.ai.studio/',
+    category: 'Saúde & Clínica',
+    coverImage: '/assets/portfolio/studio-physiofit.jpg',
+    preferCover: true,
+    order: 17,
+  },
+  {
+    id: 'proj-ronaldo-zebra',
+    name: 'Ronaldo Camilo (Zebra)',
+    url: 'https://ronaldozebrameuportfolio.ai.studio/',
+    category: 'Cultura & Eventos',
+    coverImage: '/assets/portfolio/ronaldo-zebra.jpg',
+    preferCover: true,
+    order: 18,
+  },
 ];
 
 export const SEED_PARTNERS: Partner[] = [
@@ -211,5 +238,12 @@ export const SEED_PARTNERS: Partner[] = [
     logoUrl: '/assets/partners/tecmais.png',
     url: 'https://tecmais.com.br/',
     order: 2,
+  },
+  {
+    id: 'partner-mega-energia-solar',
+    name: 'Mega Energia Solar',
+    logoUrl: '/assets/partners/mega-energia-solar.png',
+    url: 'https://megaenergiasolar.ai.studio/',
+    order: 3,
   },
 ];

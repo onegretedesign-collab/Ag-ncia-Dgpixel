@@ -89,8 +89,8 @@ test('reorderProjects swaps adjacent elements safely and updates order indices',
   assert.equal(unchanged[0].id, sample[0].id);
 });
 
-test('seed data contains all 16 active projects with valid URLs, static covers, and unique categories', () => {
-  assert.equal(SEED_PROJECTS.length, 16);
+test('seed data contains all 19 active projects with valid URLs, static covers, and unique categories', () => {
+  assert.equal(SEED_PROJECTS.length, 19);
   assert.equal(
     SEED_PROJECTS.some((proj) => proj.id === 'proj-fisioterapy-protocolos'),
     false
@@ -108,6 +108,30 @@ test('seed data contains all 16 active projects with valid URLs, static covers, 
       (proj) =>
         proj.id === 'proj-uwond-academy' &&
         proj.url === 'https://uwondacademy.ai.studio/'
+    ),
+    true
+  );
+  assert.equal(
+    SEED_PROJECTS.some(
+      (proj) =>
+        proj.id === 'proj-dr-hallys-martins' &&
+        proj.url === 'https://drhallysmartinsadvogado.ai.studio/'
+    ),
+    true
+  );
+  assert.equal(
+    SEED_PROJECTS.some(
+      (proj) =>
+        proj.id === 'proj-studio-physiofit' &&
+        proj.url === 'https://studiophysiofit.ai.studio/'
+    ),
+    true
+  );
+  assert.equal(
+    SEED_PROJECTS.some(
+      (proj) =>
+        proj.id === 'proj-ronaldo-zebra' &&
+        proj.url === 'https://ronaldozebrameuportfolio.ai.studio/'
     ),
     true
   );
@@ -190,7 +214,16 @@ test('partner validation and reordering handle URLs, uploaded images, and order 
   assert.equal(moved[1].id, 'p1');
   assert.equal(moved[1].order, 1);
 
-  assert.equal(SEED_PARTNERS.length, 3);
+  assert.equal(SEED_PARTNERS.length, 4);
+  assert.equal(
+    SEED_PARTNERS.some(
+      (partner) =>
+        partner.id === 'partner-mega-energia-solar' &&
+        partner.url === 'https://megaenergiasolar.ai.studio/' &&
+        partner.logoUrl === '/assets/partners/mega-energia-solar.png'
+    ),
+    true
+  );
   for (const partner of SEED_PARTNERS) {
     assert.equal(isValidHttpUrl(partner.url), true);
     assert.ok(partner.logoUrl.startsWith('/assets/partners/'));
