@@ -89,8 +89,8 @@ test('reorderProjects swaps adjacent elements safely and updates order indices',
   assert.equal(unchanged[0].id, sample[0].id);
 });
 
-test('seed data contains all 19 active projects with valid URLs, static covers, and unique categories', () => {
-  assert.equal(SEED_PROJECTS.length, 19);
+test('seed data contains all 21 active projects with valid URLs, static covers, and unique categories', () => {
+  assert.equal(SEED_PROJECTS.length, 21);
   assert.equal(
     SEED_PROJECTS.some((proj) => proj.id === 'proj-fisioterapy-protocolos'),
     false
@@ -132,6 +132,22 @@ test('seed data contains all 19 active projects with valid URLs, static covers, 
       (proj) =>
         proj.id === 'proj-ronaldo-zebra' &&
         proj.url === 'https://ronaldozebrameuportfolio.ai.studio/'
+    ),
+    true
+  );
+  assert.equal(
+    SEED_PROJECTS.some(
+      (proj) =>
+        proj.id === 'proj-kipeixe-piscicultura' &&
+        proj.url === 'https://kipeixepiscicultura.ai.studio/'
+    ),
+    true
+  );
+  assert.equal(
+    SEED_PROJECTS.some(
+      (proj) =>
+        proj.id === 'proj-kisom-sonorizacao' &&
+        proj.url === 'https://kisomsonorizacao.ai.studio/'
     ),
     true
   );

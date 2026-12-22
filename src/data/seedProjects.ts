@@ -214,6 +214,24 @@ export const SEED_PROJECTS: PortfolioProject[] = [
     preferCover: true,
     order: 18,
   },
+  {
+    id: 'proj-kipeixe-piscicultura',
+    name: 'KI PEIXE Piscicultura',
+    url: 'https://kipeixepiscicultura.ai.studio/',
+    category: 'Site Institucional',
+    coverImage: '/assets/portfolio/kipeixe-piscicultura.jpg',
+    preferCover: true,
+    order: 19,
+  },
+  {
+    id: 'proj-kisom-sonorizacao',
+    name: 'Ki Som Sonorização',
+    url: 'https://kisomsonorizacao.ai.studio/',
+    category: 'Eventos & Lazer',
+    coverImage: '/assets/portfolio/kisom-sonorizacao.jpg',
+    preferCover: true,
+    order: 20,
+  },
 ];
 
 export const SEED_PARTNERS: Partner[] = [

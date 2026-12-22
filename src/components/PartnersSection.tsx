@@ -1,5 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { useState } from 'react';
 import type { Partner } from '../types/portfolio';
 import { extractHostname } from '../utils/portfolioLogic';
 
@@ -33,8 +32,8 @@ function PartnerLogoItem({ partner }: { partner: Partner }) {
           onError={() => setImgFailed(true)}
           className={`h-auto w-auto object-contain opacity-95 transition-opacity duration-200 group-hover:opacity-100 ${
             partner.size === 'lg'
-              ? 'max-h-[112px] max-w-[230px] sm:max-h-[128px] sm:max-w-[260px]'
-              : 'max-h-[78px] max-w-[210px] sm:max-h-[88px] sm:max-w-[250px]'
+              ? 'max-h-[96px] max-w-[190px] sm:max-h-[112px] sm:max-w-[215px]'
+              : 'max-h-[68px] max-w-[195px] sm:max-h-[78px] sm:max-w-[225px]'
           }`}
         />
       )}
@@ -43,27 +42,6 @@ function PartnerLogoItem({ partner }: { partner: Partner }) {
 }
 
 export function PartnersSection({ partners }: PartnersSectionProps) {
-  const railRef = useRef<HTMLDivElement | null>(null);
-  const [hasOverflow, setHasOverflow] = useState(false);
-
-  useEffect(() => {
-    const checkOverflow = () => {
-      const el = railRef.current;
-      if (!el) return;
-      setHasOverflow(el.scrollWidth > el.clientWidth + 4);
-    };
-
-    checkOverflow();
-    window.addEventListener('resize', checkOverflow);
-    return () => window.removeEventListener('resize', checkOverflow);
-  }, [partners]);
-
-  const handleScroll = (direction: -1 | 1) => {
-    const el = railRef.current;
-    if (!el) return;
-    el.scrollBy({ left: direction * 280, behavior: 'smooth' });
-  };
-
   return (
     <section
       id="parceiros"
@@ -89,35 +67,13 @@ export function PartnersSection({ partners }: PartnersSectionProps) {
           </div>
 
           {partners.length > 0 && (
-            <div className="flex items-center gap-3">
-              <p className="text-xs font-medium text-[#525760]">
-                Clique em uma logo para visitar o site
-              </p>
-              {hasOverflow && (
-                <div className="flex items-center gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => handleScroll(-1)}
-                    aria-label="Rolar parceiros para a esquerda"
-                    className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-[#E2E5EB] bg-white text-[#0B0B0E] transition-colors hover:border-[#FF6B1A] hover:text-[#D44700] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF6B1A]"
-                  >
-                    <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleScroll(1)}
-                    aria-label="Rolar parceiros para a direita"
-                    className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-[#E2E5EB] bg-white text-[#0B0B0E] transition-colors hover:border-[#FF6B1A] hover:text-[#D44700] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF6B1A]"
-                  >
-                    <ChevronRight className="h-4 w-4" aria-hidden="true" />
-                  </button>
-                </div>
-              )}
-            </div>
+            <p className="text-xs font-medium text-[#525760]">
+              Clique em uma logo para visitar o site
+            </p>
           )}
         </div>
 
-        {/* Clean Horizontal Static Strip — Pure Transparent PNG Logos (No Background Box) */}
+        {/* Clean Responsive Showcase — Pure Transparent PNG Logos (Zero Clipping) */}
         {partners.length === 0 ? (
           <div
             data-testid="partners-empty-state"
@@ -132,11 +88,8 @@ export function PartnersSection({ partners }: PartnersSectionProps) {
           </div>
         ) : (
           <div
-            ref={railRef}
             data-testid="partners-strip"
-            className={`no-scrollbar mt-8 flex items-center gap-10 overflow-x-auto py-2 sm:gap-16 lg:gap-24 ${
-              hasOverflow ? 'justify-start' : 'justify-around'
-            }`}
+            className="mt-8 flex flex-wrap items-center justify-center gap-x-8 gap-y-8 px-2 py-3 sm:gap-x-10 lg:justify-between lg:gap-x-8"
           >
             {partners.map((partner) => (
               <PartnerLogoItem key={partner.id} partner={partner} />
