@@ -89,8 +89,8 @@ test('reorderProjects swaps adjacent elements safely and updates order indices',
   assert.equal(unchanged[0].id, sample[0].id);
 });
 
-test('seed data contains all 21 active projects with valid URLs, static covers, and unique categories', () => {
-  assert.equal(SEED_PROJECTS.length, 21);
+test('seed data contains all 23 active projects with valid URLs, static covers, and unique categories', () => {
+  assert.equal(SEED_PROJECTS.length, 23);
   assert.equal(
     SEED_PROJECTS.some((proj) => proj.id === 'proj-fisioterapy-protocolos'),
     false
@@ -148,6 +148,22 @@ test('seed data contains all 21 active projects with valid URLs, static covers, 
       (proj) =>
         proj.id === 'proj-kisom-sonorizacao' &&
         proj.url === 'https://kisomsonorizacao.ai.studio/'
+    ),
+    true
+  );
+  assert.equal(
+    SEED_PROJECTS.some(
+      (proj) =>
+        proj.id === 'proj-rifa-show-gpn' &&
+        proj.url === 'https://rifashowgpn.com.br/'
+    ),
+    true
+  );
+  assert.equal(
+    SEED_PROJECTS.some(
+      (proj) =>
+        proj.id === 'proj-masterfrio-ar-condicionado' &&
+        proj.url === 'https://masterfrioarcondicionado.ai.studio/'
     ),
     true
   );

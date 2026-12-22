@@ -232,6 +232,24 @@ export const SEED_PROJECTS: PortfolioProject[] = [
     preferCover: true,
     order: 20,
   },
+  {
+    id: 'proj-rifa-show-gpn',
+    name: 'Rifa Show GPN',
+    url: 'https://rifashowgpn.com.br/',
+    category: 'Aplicativo & Web App',
+    coverImage: '/assets/portfolio/rifa-show-gpn.jpg',
+    preferCover: true,
+    order: 21,
+  },
+  {
+    id: 'proj-masterfrio-ar-condicionado',
+    name: 'Master Frio Ar Condicionado',
+    url: 'https://masterfrioarcondicionado.ai.studio/',
+    category: 'Serviços & Assistência',
+    coverImage: '/assets/portfolio/masterfrio-ar-condicionado.jpg',
+    preferCover: true,
+    order: 22,
+  },
 ];
 
 export const SEED_PARTNERS: Partner[] = [
