@@ -43,7 +43,11 @@ function createEmberSpriteCanvas(): HTMLCanvasElement {
  * Pre-bakes a rich volumetric crimson/molten-orange fiery smoke nebula once onto a
  * lightweight offscreen canvas so runtime frames stay effortless (<0.5ms drawImage).
  */
-function createVolumetricNebulaCanvas(width: number, height: number): HTMLCanvasElement {
+function createVolumetricNebulaCanvas(
+  width: number,
+  height: number,
+  isMobileLayout: boolean
+): HTMLCanvasElement {
   const offscreen = document.createElement('canvas');
   offscreen.width = width;
   offscreen.height = height;
@@ -52,13 +56,17 @@ function createVolumetricNebulaCanvas(width: number, height: number): HTMLCanvas
 
   const rand = createSeededRng(4092026);
   const puffs: SmokePuff[] = [];
+  const focusX = isMobileLayout ? 0.5 : 0.72;
+  const focusY = isMobileLayout ? 0.24 : 0.52;
+  const spreadX = isMobileLayout ? 1.35 : 1.18;
+  const spreadY = isMobileLayout ? 0.62 : 0.94;
 
-  // Billowing fiery crimson, burnt orange, and hot amber clouds swirling around the synchronized eclipse (0.72, 0.52)
+  // Billowing fiery crimson, burnt orange, and hot amber clouds swirling around the synchronized eclipse
   for (let i = 0; i < 86; i++) {
     const angleRing = rand() * Math.PI * 2;
     const dist = 0.06 + rand() * 0.36;
-    const cx = 0.72 + Math.cos(angleRing) * dist * 1.18;
-    const cy = 0.52 + Math.sin(angleRing) * dist * 0.94;
+    const cx = focusX + Math.cos(angleRing) * dist * spreadX;
+    const cy = focusY + Math.sin(angleRing) * dist * spreadY;
     const roll = rand();
 
     puffs.push({
@@ -79,11 +87,11 @@ function createVolumetricNebulaCanvas(width: number, height: number): HTMLCanvas
     });
   }
 
-  // Secondary billowing fire plumes trailing leftward and toward the lower-right shards
+  // Secondary billowing fire plumes trailing outward
   for (let i = 0; i < 34; i++) {
     puffs.push({
-      x: (0.34 + rand() * 0.66) * width,
-      y: (0.1 + rand() * 0.86) * height,
+      x: (isMobileLayout ? 0.08 + rand() * 0.84 : 0.34 + rand() * 0.66) * width,
+      y: (isMobileLayout ? 0.02 + rand() * 0.46 : 0.1 + rand() * 0.86) * height,
       r: (0.045 + rand() * 0.095) * width,
       colorInner: 'rgba(218, 56, 8, 0.22)',
       colorMid: 'rgba(104, 18, 2, 0.09)',
@@ -116,8 +124,8 @@ function createVolumetricNebulaCanvas(width: number, height: number): HTMLCanvas
   // Carve dark volumetric smoke ridges & churning embers texture for photographic depth
   ctx.globalCompositeOperation = 'source-over';
   for (let i = 0; i < 58; i++) {
-    const px = (0.38 + rand() * 0.6) * width;
-    const py = (0.06 + rand() * 0.9) * height;
+    const px = (isMobileLayout ? 0.08 + rand() * 0.84 : 0.38 + rand() * 0.6) * width;
+    const py = (isMobileLayout ? 0.04 + rand() * 0.48 : 0.06 + rand() * 0.9) * height;
     const pr = (0.018 + rand() * 0.058) * width;
     const darkGrad = ctx.createRadialGradient(px, py, 0, px, py, pr);
     darkGrad.addColorStop(0, 'rgba(3, 2, 2, 0.68)');
@@ -132,7 +140,7 @@ function createVolumetricNebulaCanvas(width: number, height: number): HTMLCanvas
   // Fine hot ember dust stippled directly into the smoke billows
   ctx.globalCompositeOperation = 'lighter';
   for (let i = 0; i < 160; i++) {
-    const dx = (0.3 + rand() * 0.7) * width;
+    const dx = (isMobileLayout ? rand() : 0.3 + rand() * 0.7) * width;
     const dy = rand() * height;
     const dr = 0.5 + rand() * 1.25;
     ctx.globalAlpha = 0.18 + rand() * 0.52;
@@ -162,7 +170,8 @@ export function HeroEclipseBackdrop() {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const nebulaOffscreen = createVolumetricNebulaCanvas(640, 360);
+    let isMobileLayout = window.innerWidth < 1024;
+    let nebulaOffscreen = createVolumetricNebulaCanvas(640, 360, isMobileLayout);
     const emberSprite = createEmberSpriteCanvas();
     let particles: EmberParticle[] = createEmberParticles(104, 20261223);
 
@@ -172,6 +181,11 @@ export function HeroEclipseBackdrop() {
     let isVisible = true;
 
     const syncCanvasSize = () => {
+      const nextMobile = window.innerWidth < 1024;
+      if (nextMobile !== isMobileLayout) {
+        isMobileLayout = nextMobile;
+        nebulaOffscreen = createVolumetricNebulaCanvas(640, 360, isMobileLayout);
+      }
       const rect = canvas.getBoundingClientRect();
       width = Math.max(1, Math.floor(rect.width));
       height = Math.max(1, Math.floor(rect.height));

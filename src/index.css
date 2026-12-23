@@ -159,19 +159,33 @@
   will-change: transform;
 }
 
-/* Hero solar-eclipse fiery nebula backdrop layers */
+/* Hero solar-eclipse fiery nebula backdrop layers (top-centered on mobile, right-aligned on desktop) */
 .hero-nebula-base {
   background:
-    radial-gradient(44% 58% at 72% 52%, rgba(255, 118, 24, 0.34) 0%, rgba(214, 52, 0, 0.22) 32%, rgba(92, 14, 0, 0.14) 58%, rgba(3, 2, 3, 0) 82%),
-    radial-gradient(32% 44% at 84% 78%, rgba(255, 78, 8, 0.22) 0%, rgba(120, 22, 0, 0.12) 45%, rgba(3, 2, 3, 0) 78%),
-    radial-gradient(28% 36% at 54% 60%, rgba(196, 46, 0, 0.18) 0%, rgba(3, 2, 3, 0) 74%),
+    radial-gradient(76% 36% at 50% 21%, rgba(255, 118, 24, 0.34) 0%, rgba(214, 52, 0, 0.22) 34%, rgba(92, 14, 0, 0.14) 60%, rgba(3, 2, 3, 0) 84%),
+    radial-gradient(54% 26% at 76% 32%, rgba(255, 78, 8, 0.18) 0%, rgba(120, 22, 0, 0.1) 46%, rgba(3, 2, 3, 0) 78%),
     #030203;
 }
 
 .hero-nebula-bloom {
   background:
-    radial-gradient(36% 48% at 72% 52%, rgba(255, 166, 56, 0.2) 0%, rgba(255, 82, 0, 0.12) 40%, rgba(0, 0, 0, 0) 72%),
-    radial-gradient(22% 30% at 92% 44%, rgba(255, 126, 26, 0.18) 0%, rgba(0, 0, 0, 0) 70%);
+    radial-gradient(64% 30% at 50% 20%, rgba(255, 166, 56, 0.2) 0%, rgba(255, 82, 0, 0.12) 42%, rgba(0, 0, 0, 0) 74%);
+}
+
+@media (min-width: 1024px) {
+  .hero-nebula-base {
+    background:
+      radial-gradient(44% 58% at 72% 52%, rgba(255, 118, 24, 0.34) 0%, rgba(214, 52, 0, 0.22) 32%, rgba(92, 14, 0, 0.14) 58%, rgba(3, 2, 3, 0) 82%),
+      radial-gradient(32% 44% at 84% 78%, rgba(255, 78, 8, 0.22) 0%, rgba(120, 22, 0, 0.12) 45%, rgba(3, 2, 3, 0) 78%),
+      radial-gradient(28% 36% at 54% 60%, rgba(196, 46, 0, 0.18) 0%, rgba(3, 2, 3, 0) 74%),
+      #030203;
+  }
+
+  .hero-nebula-bloom {
+    background:
+      radial-gradient(36% 48% at 72% 52%, rgba(255, 166, 56, 0.2) 0%, rgba(255, 82, 0, 0.12) 40%, rgba(0, 0, 0, 0) 72%),
+      radial-gradient(22% 30% at 92% 44%, rgba(255, 126, 26, 0.18) 0%, rgba(0, 0, 0, 0) 70%);
+  }
 }
 
 @keyframes nebulaDriftA {
