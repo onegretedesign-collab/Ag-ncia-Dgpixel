@@ -107,8 +107,70 @@
   will-change: transform;
 }
 
+/* 3D Coverflow portfolio stage: transparent full-width with responsive horizontal depth steps */
+.coverflow-stage {
+  perspective: 1600px;
+  --cf-step-1: 112px;
+  --cf-step-2: 192px;
+  --cf-step-3: 256px;
+  --cf-step-4: 310px;
+}
+
+@media (min-width: 640px) {
+  .coverflow-stage {
+    --cf-step-1: 215px;
+    --cf-step-2: 365px;
+    --cf-step-3: 485px;
+    --cf-step-4: 585px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .coverflow-stage {
+    --cf-step-1: 295px;
+    --cf-step-2: 500px;
+    --cf-step-3: 655px;
+    --cf-step-4: 785px;
+  }
+}
+
+.coverflow-card {
+  transform-style: preserve-3d;
+  transition:
+    transform 520ms cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 480ms cubic-bezier(0.16, 1, 0.3, 1),
+    filter 480ms cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform, opacity;
+}
+
+/* Scroll-linked parallax architectural grid backdrop for the transparent portfolio showcase */
+.portfolio-parallax-bg {
+  background-image:
+    radial-gradient(circle at 18% 18%, rgba(255, 107, 26, 0.11) 0%, transparent 42%),
+    radial-gradient(circle at 84% 78%, rgba(11, 11, 14, 0.07) 0%, transparent 46%),
+    linear-gradient(to right, rgba(11, 11, 14, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(11, 11, 14, 0.04) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+  transform: translate3d(
+    calc(var(--pf-px, 0) * -14px),
+    calc(var(--pf-scroll, 0) * -56px),
+    0
+  );
+  will-change: transform;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .animate-shimmer {
+  .animate-shimmer,
+  .animate-hero-float,
+  .animate-hero-ring-spin {
     animation: none !important;
+  }
+
+  .coverflow-card {
+    transition-duration: 120ms !important;
+  }
+
+  .portfolio-parallax-bg {
+    transform: none !important;
   }
 }

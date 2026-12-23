@@ -5,14 +5,17 @@ import {
   buildConsultoriaWhatsAppUrl,
   buildDirectWhatsAppUrl,
   buildLeadWhatsAppUrl,
+  computeParallaxProgress,
   extractHostname,
   formatBrazilianPhone,
+  getCircularOffset,
   getUniqueCategories,
   isValidHttpUrl,
   isValidImageSource,
   normalizeProjectUrl,
   reorderPartners,
   reorderProjects,
+  stepCircularIndex,
   validateConsultoriaWaitlist,
   validateLeadForm,
   validatePartnerInput,
@@ -317,4 +320,40 @@ test('consultoria training catalog includes all 3 audience tracks, topics, and c
       `Track ${track.id} should include IA module`
     );
   }
+});
+
+test('coverflow circular index stepping and shortest signed offsets wrap cleanly', () => {
+  assert.equal(stepCircularIndex(0, 1, 23), 1);
+  assert.equal(stepCircularIndex(22, 1, 23), 0);
+  assert.equal(stepCircularIndex(0, -1, 23), 22);
+  assert.equal(stepCircularIndex(3, -5, 4), 2);
+  assert.equal(stepCircularIndex(0, 1, 0), 0);
+
+  // Full 23-project ring centered at index 0
+  assert.equal(getCircularOffset(0, 0, 23), 0);
+  assert.equal(getCircularOffset(1, 0, 23), 1);
+  assert.equal(getCircularOffset(2, 0, 23), 2);
+  assert.equal(getCircularOffset(22, 0, 23), -1);
+  assert.equal(getCircularOffset(21, 0, 23), -2);
+
+  // Small filtered categories never collide on the same visual slot
+  assert.deepEqual(
+    [0, 1].map((i) => getCircularOffset(i, 0, 2)),
+    [0, 1]
+  );
+  assert.deepEqual(
+    [0, 1, 2].map((i) => getCircularOffset(i, 0, 3)),
+    [0, 1, -1]
+  );
+  assert.deepEqual(
+    [0, 1, 2, 3].map((i) => getCircularOffset(i, 0, 4)),
+    [0, 1, 2, -1]
+  );
+
+  // Scroll parallax progress bounds: entering (-1), centered (0), leaving (+1)
+  assert.equal(computeParallaxProgress(900, 700, 900), -1);
+  assert.equal(computeParallaxProgress(100, 700, 900), 0);
+  assert.equal(computeParallaxProgress(-700, 700, 900), 1);
+  assert.equal(computeParallaxProgress(2500, 700, 900), -1);
+  assert.equal(computeParallaxProgress(-2500, 700, 900), 1);
 });

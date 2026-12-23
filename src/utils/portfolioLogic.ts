@@ -167,6 +167,35 @@ export function getUniqueCategories(projects: PortfolioProject[]): string[] {
   return ordered;
 }
 
+export function stepCircularIndex(current: number, delta: number, total: number): number {
+  if (total <= 0) return 0;
+  return (((current + delta) % total) + total) % total;
+}
+
+export function getCircularOffset(index: number, activeIndex: number, total: number): number {
+  if (total <= 1) return 0;
+  const raw = (((index - activeIndex) % total) + total) % total;
+  const half = Math.floor(total / 2);
+  if (raw > half) {
+    return raw - total;
+  }
+  return raw;
+}
+
+export function computeParallaxProgress(
+  rectTop: number,
+  rectHeight: number,
+  viewportHeight: number
+): number {
+  if (viewportHeight <= 0 || rectHeight <= 0) return 0;
+  const sectionCenter = rectTop + rectHeight / 2;
+  const viewportCenter = viewportHeight / 2;
+  const maxDistance = (viewportHeight + rectHeight) / 2;
+  if (maxDistance <= 0) return 0;
+  const raw = (viewportCenter - sectionCenter) / maxDistance;
+  return Math.max(-1, Math.min(1, raw));
+}
+
 export function buildDirectWhatsAppUrl(
   agencyPhone: string = '5564984530700',
   message: string = 'Olá, Rogério! Vi o portfólio da Agência Dgpixel e gostaria de conversar sobre um projeto.'
