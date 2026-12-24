@@ -259,6 +259,15 @@ export const SEED_PROJECTS: PortfolioProject[] = [
     preferCover: true,
     order: 23,
   },
+  {
+    id: 'proj-ligando-os-pontos-tecendo-as-culturas',
+    name: 'Ligando os Pontos: Tecendo as Culturas',
+    url: 'https://ligandoospontostecendoasculturas.ai.studio/',
+    category: 'Cultura & Eventos',
+    coverImage: '/assets/portfolio/ligando-os-pontos-tecendo-as-culturas.jpg',
+    preferCover: true,
+    order: 24,
+  },
 ];
 
 export const SEED_PARTNERS: Partner[] = [

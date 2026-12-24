@@ -92,8 +92,8 @@ test('reorderProjects swaps adjacent elements safely and updates order indices',
   assert.equal(unchanged[0].id, sample[0].id);
 });
 
-test('seed data contains all 24 active projects with valid URLs, static covers, and unique categories', () => {
-  assert.equal(SEED_PROJECTS.length, 24);
+test('seed data contains all 25 active projects with valid URLs, static covers, and unique categories', () => {
+  assert.equal(SEED_PROJECTS.length, 25);
   assert.equal(
     SEED_PROJECTS.some((proj) => proj.id === 'proj-fisioterapy-protocolos'),
     false
@@ -176,6 +176,15 @@ test('seed data contains all 24 active projects with valid URLs, static covers, 
         proj.id === 'proj-rameo-arquitetura-urbanismo' &&
         proj.url === 'https://rameoarquiteturaeurbanismo.ai.studio/' &&
         proj.coverImage === '/assets/portfolio/rameo-arquitetura-urbanismo.jpg'
+    ),
+    true
+  );
+  assert.equal(
+    SEED_PROJECTS.some(
+      (proj) =>
+        proj.id === 'proj-ligando-os-pontos-tecendo-as-culturas' &&
+        proj.url === 'https://ligandoospontostecendoasculturas.ai.studio/' &&
+        proj.coverImage === '/assets/portfolio/ligando-os-pontos-tecendo-as-culturas.jpg'
     ),
     true
   );
