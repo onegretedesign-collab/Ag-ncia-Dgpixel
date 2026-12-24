@@ -250,6 +250,15 @@ export const SEED_PROJECTS: PortfolioProject[] = [
     preferCover: true,
     order: 22,
   },
+  {
+    id: 'proj-rameo-arquitetura-urbanismo',
+    name: 'Rameo Arquitetura e Urbanismo',
+    url: 'https://rameoarquiteturaeurbanismo.ai.studio/',
+    category: 'Site Institucional',
+    coverImage: '/assets/portfolio/rameo-arquitetura-urbanismo.jpg',
+    preferCover: true,
+    order: 23,
+  },
 ];
 
 export const SEED_PARTNERS: Partner[] = [
