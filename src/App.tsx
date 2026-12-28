@@ -8,6 +8,7 @@ import { LeadCaptureSection } from './components/LeadCaptureSection';
 import { PartnersSection } from './components/PartnersSection';
 import { PortfolioSection } from './components/PortfolioSection';
 import { ServicesSection } from './components/ServicesSection';
+import { WhatsAppBotWidget } from './components/WhatsAppBotWidget';
 import { DEFAULT_AGENCY_WHATSAPP } from './data/seedProjects';
 import type {
   ActivePage,
@@ -181,6 +182,8 @@ export default function App() {
         onUpdatePartners={handleUpdatePartners}
         onDeleteLead={handleDeleteLead}
       />
+
+      <WhatsAppBotWidget agencyWhatsApp={DEFAULT_AGENCY_WHATSAPP} />
     </div>
   );
 }
