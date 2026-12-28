@@ -69,12 +69,12 @@ export function formatProjectTypePhrase(raw: string): string {
   const cleaned = raw.trim();
   const normalized = cleaned.toLowerCase();
   if (normalized === 'site completo' || normalized === 'site') {
-    return 'site completo';
+    return 'Site completo';
   }
   if (normalized === 'landing page' || normalized === 'landing') {
-    return 'landing page';
+    return 'Landing page';
   }
-  return cleaned.charAt(0).toLowerCase() + cleaned.slice(1);
+  return cleaned ? cleaned.charAt(0).toUpperCase() + cleaned.slice(1) : '';
 }
 
 export function formatHasSitePhrase(raw: string): string {
@@ -100,13 +100,13 @@ export function formatHasSitePhrase(raw: string): string {
   ) {
     return 'Seria do zero';
   }
-  return cleaned.charAt(0).toUpperCase() + cleaned.slice(1);
+  return cleaned ? cleaned.charAt(0).toUpperCase() + cleaned.slice(1) : '';
 }
 
 export function formatGoalPhrase(raw: string): string {
   const cleaned = raw.trim();
   if (!cleaned) return '';
-  return cleaned.charAt(0).toLowerCase() + cleaned.slice(1);
+  return cleaned.charAt(0).toUpperCase() + cleaned.slice(1);
 }
 
 export function buildBotWhatsAppMessage(answers: BotAnswers): string {
@@ -116,7 +116,20 @@ export function buildBotWhatsAppMessage(answers: BotAnswers): string {
   const hasSite = formatHasSitePhrase(answers.hasSite);
   const goal = formatGoalPhrase(answers.goal);
 
-  return `Olá! Meu nome é ${name}. Vim pelo site da Agência DGPIXEL. Preciso de ${projectType} para meu negócio (${niche}). ${hasSite}. Meu objetivo é ${goal}. Pode me passar um orçamento?`;
+  return [
+    'Olá, *Agência DGPIXEL*! 👋',
+    'Vim pelo site e gostaria de solicitar um orçamento.',
+    '',
+    `*Nome:* ${name}`,
+    '',
+    '*Detalhes do projeto:*',
+    `• *Tipo de projeto:* ${projectType}`,
+    `• *Negócio / Nicho:* ${niche}`,
+    `• *Situação atual:* ${hasSite}`,
+    `• *Objetivo principal:* ${goal}`,
+    '',
+    'Pode me passar um orçamento? 🚀',
+  ].join('\n');
 }
 
 export function buildBotWhatsAppUrl(

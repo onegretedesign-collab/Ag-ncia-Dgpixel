@@ -82,9 +82,21 @@ test('full 6-step conversation flow produces exact bot replies, quick replies, a
     assert.equal(/R\$|preço|preco|valor/i.test(msg), false);
   }
 
-  // Exact WhatsApp message and URL
-  const expectedMessage =
-    'Olá! Meu nome é Camila. Vim pelo site da Agência DGPIXEL. Preciso de landing page para meu negócio (Clínica de estética). Seria do zero. Meu objetivo é agendar clientes. Pode me passar um orçamento?';
+  // Exact structured WhatsApp message and URL
+  const expectedMessage = [
+    'Olá, *Agência DGPIXEL*! 👋',
+    'Vim pelo site e gostaria de solicitar um orçamento.',
+    '',
+    '*Nome:* Camila',
+    '',
+    '*Detalhes do projeto:*',
+    '• *Tipo de projeto:* Landing page',
+    '• *Negócio / Nicho:* Clínica de estética',
+    '• *Situação atual:* Seria do zero',
+    '• *Objetivo principal:* Agendar clientes',
+    '',
+    'Pode me passar um orçamento? 🚀',
+  ].join('\n');
   assert.equal(buildBotWhatsAppMessage(s5.nextAnswers), expectedMessage);
 
   const url = buildBotWhatsAppUrl(s5.nextAnswers);
@@ -108,18 +120,44 @@ test('handles "Site completo" + "Já tenho", custom free text, and ignores empty
   });
   assert.equal(
     msg,
-    'Olá! Meu nome é Lucas. Vim pelo site da Agência DGPIXEL. Preciso de site completo para meu negócio (Escritório de arquitetura). Já tenho um site. Meu objetivo é mostrar meu trabalho. Pode me passar um orçamento?'
+    [
+      'Olá, *Agência DGPIXEL*! 👋',
+      'Vim pelo site e gostaria de solicitar um orçamento.',
+      '',
+      '*Nome:* Lucas',
+      '',
+      '*Detalhes do projeto:*',
+      '• *Tipo de projeto:* Site completo',
+      '• *Negócio / Nicho:* Escritório de arquitetura',
+      '• *Situação atual:* Já tenho um site',
+      '• *Objetivo principal:* Mostrar meu trabalho',
+      '',
+      'Pode me passar um orçamento? 🚀',
+    ].join('\n')
   );
 
   const customMsg = buildBotWhatsAppMessage({
     name: 'Ana',
-    projectType: 'Um catálogo com WhatsApp',
+    projectType: 'um catálogo com WhatsApp',
     niche: 'Loja de roupas',
-    hasSite: 'Tenho um site antigo no Wix',
-    goal: 'Aumentar pedidos no delivery',
+    hasSite: 'tenho um site antigo no Wix',
+    goal: 'aumentar pedidos no delivery',
   });
   assert.equal(
     customMsg,
-    'Olá! Meu nome é Ana. Vim pelo site da Agência DGPIXEL. Preciso de um catálogo com WhatsApp para meu negócio (Loja de roupas). Tenho um site antigo no Wix. Meu objetivo é aumentar pedidos no delivery. Pode me passar um orçamento?'
+    [
+      'Olá, *Agência DGPIXEL*! 👋',
+      'Vim pelo site e gostaria de solicitar um orçamento.',
+      '',
+      '*Nome:* Ana',
+      '',
+      '*Detalhes do projeto:*',
+      '• *Tipo de projeto:* Um catálogo com WhatsApp',
+      '• *Negócio / Nicho:* Loja de roupas',
+      '• *Situação atual:* Tenho um site antigo no Wix',
+      '• *Objetivo principal:* Aumentar pedidos no delivery',
+      '',
+      'Pode me passar um orçamento? 🚀',
+    ].join('\n')
   );
 });
